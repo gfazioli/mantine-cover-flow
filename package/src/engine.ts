@@ -337,7 +337,7 @@ export class CoverFlowEngine implements CoverFlowController {
     const sideChanged = options.side !== this.options.side;
     this.options = options;
     this.setEntries(entries);
-    if (options.disabled && (this.drag || this.scrub)) {
+    if (options.disabled) {
       this.dropGesture();
     }
     this.setValue(value);
@@ -429,16 +429,19 @@ export class CoverFlowEngine implements CoverFlowController {
       return;
     }
 
-    if (home < 0 || this.drag?.started || this.scrub) {
+    if (this.drag?.started || this.scrub) {
       return;
     }
 
     if (changed) {
       // A late answer to an earlier report does not pull back a shelf thrown again since.
-      const answered = value === this.reported && this.move?.commit === 'landing';
+      const answered =
+        value === this.reported && (this.move?.commit === 'landing' || !!this.wheel.timer);
       this.reported = null;
-      if (!answered && (this.move?.to ?? this.position) !== home) {
-        this.travel(home, 'never');
+      const to = value === null ? this.nearest(0) : home;
+      if (!answered && to >= 0 && (this.move?.to ?? this.position) !== to) {
+        this.endWheel();
+        this.travel(to, 'never');
       }
       return;
     }
@@ -675,12 +678,19 @@ export class CoverFlowEngine implements CoverFlowController {
     this.stage?.removeAttribute('data-moving');
   }
 
+  /** Disabled in the middle of a gesture, which has chosen nothing yet: back to the value. */
   private dropGesture() {
+    const landing = this.move?.commit === 'landing';
+    if (!this.drag && !this.scrub && !this.wheel.timer && !landing) {
+      return;
+    }
     this.drag = null;
     this.scrub = null;
+    this.endWheel();
     this.stage?.removeAttribute('data-dragging');
-    if (!this.move) {
-      this.run(this.nearest(this.position), W_SNAP, 0, 'never');
+    if (!this.move || landing) {
+      const home = this.indexOf(this.value);
+      this.travel(home >= 0 ? home : this.nearest(this.position), 'never');
     }
   }
 

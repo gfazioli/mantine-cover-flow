@@ -461,6 +461,57 @@ describe('value', () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
+  it('gives way to a value from outside in the middle of a wheel gesture', () => {
+    const onChange = jest.fn();
+    const shelf = (value: string) => (
+      <CoverFlow value={value} onChange={onChange}>
+        {items()}
+      </CoverFlow>
+    );
+    const { update } = render(shelf('a'));
+    fireEvent.wheel(stage(), { deltaX: 2 * STEP });
+    update(shelf('g'));
+    settle();
+    expect(centre()).toBe(at('g'));
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('goes back to the first cover when the value is cleared', () => {
+    const onChange = jest.fn();
+    const shelf = (value: string | null) => (
+      <CoverFlow value={value} onChange={onChange}>
+        {items(NAMES, ['a'])}
+      </CoverFlow>
+    );
+    const { update } = render(shelf('e'));
+    update(shelf(null));
+    settle();
+    expect(centre()).toBe(at('b'));
+    expect(chosen()).toBeUndefined();
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['a wheel gesture', () => fireEvent.wheel(stage(), { deltaX: 2 * STEP })],
+    ['a flick', () => flick(-150)],
+    ['a drag', () => fireEvent.pointerDown(stage(), { clientX: 500 })],
+  ])('chooses nothing when it is disabled during %s', (_name, gesture) => {
+    const onChange = jest.fn();
+    const shelf = (disabled: boolean) => (
+      <CoverFlow defaultValue="b" disabled={disabled} onChange={onChange}>
+        {items()}
+      </CoverFlow>
+    );
+    const { update } = render(shelf(false));
+    gesture();
+    wait(32);
+    update(shelf(true));
+    settle();
+    expect(onChange).not.toHaveBeenCalled();
+    expect(centre()).toBe(at('b'));
+    expect(chosen()).toBe(at('b'));
+  });
+
   it('calls onActiveChange at every crossing, and not on mount', () => {
     const onActiveChange = jest.fn();
     render(<CoverFlow onActiveChange={onActiveChange}>{items()}</CoverFlow>);
