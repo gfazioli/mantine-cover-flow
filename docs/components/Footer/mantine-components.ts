@@ -99,6 +99,12 @@ export const mantineComponentsDataDisplay: MantineComponentLink[] = [
 
 export const mantineComponentsInputsNavigation: MantineComponentLink[] = [
   {
+    key: 'cover-flow',
+    title: 'Cover Flow',
+    href: 'https://gfazioli.github.io/mantine-cover-flow',
+    newWindow: true,
+  },
+  {
     key: 'depth-select',
     title: 'Depth Select',
     href: 'https://gfazioli.github.io/mantine-depth-select',

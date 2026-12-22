@@ -1,3 +1,5 @@
+import { Table, Text } from '@mantine/core';
+import { IconCheck, IconX } from '@tabler/icons-react';
 import { InstallScript } from './components/InstallScript/InstallScript';
 import * as demos from './demos';
 
@@ -17,8 +19,182 @@ You can import styles within a layer `@layer mantine-cover-flow` by importing `@
 import '@gfazioli/mantine-cover-flow/styles.layer.css';
 ```
 
+## Comparison with Mantine Carousel
+
+Mantine has a [Carousel](https://mantine.dev/x/carousel/) built on Embla, for slides that people read one after the other. `CoverFlow` is a select: people look at many covers at once and choose one by sight. Use Carousel for content, and `CoverFlow` for a choice among things recognised by their cover, such as albums, books, templates and themes.
+
+export const Yes = () => <IconCheck size={20} stroke={2.5} color="var(--mantine-color-teal-6)" aria-label="Supported" />;
+
+export const No = () => <IconX size={18} stroke={2} color="var(--mantine-color-red-6)" aria-label="Not available" />;
+
+export const Cap = ({ title, note }) => (
+  <>
+    <Text size="sm" fw={500}>{title}</Text>
+    {note && <Text size="xs" c="dimmed">{note}</Text>}
+  </>
+);
+
+<Table striped withTableBorder withColumnBorders verticalSpacing="sm" my="md">
+  <Table.Thead>
+    <Table.Tr>
+      <Table.Th>Capability</Table.Th>
+      <Table.Th ta="center" w={140}>CoverFlow</Table.Th>
+      <Table.Th ta="center" w={140}>Carousel</Table.Th>
+    </Table.Tr>
+  </Table.Thead>
+  <Table.Tbody>
+    <Table.Tr>
+      <Table.Td><Cap title="A value to choose" note="value, defaultValue, onChange and a hidden input for forms. Carousel reports the index of the slide on screen with onSlideChange" /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+      <Table.Td ta="center"><No /></Table.Td>
+    </Table.Tr>
+    <Table.Tr>
+      <Table.Td><Cap title="Covers turned in 3D" note="angle, spacing, depth and centerScale, with live reflections on the floor. Carousel lays its slides flat" /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+      <Table.Td ta="center"><No /></Table.Td>
+    </Table.Tr>
+    <Table.Tr>
+      <Table.Td><Cap title="Drag with momentum and snap" note="CoverFlow: a flick is thrown past several covers and lands exactly on one. Carousel: the same with Embla's dragFree and containScroll options" /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+    </Table.Tr>
+    <Table.Tr>
+      <Table.Td><Cap title="Listbox for screen readers" note="One tab stop, arrows, Page Up and Down, Home and End. Carousel moves with the left and right arrows" /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+      <Table.Td ta="center"><No /></Table.Td>
+    </Table.Tr>
+    <Table.Tr>
+      <Table.Td><Cap title="Disabled items" note="They can be seen, and the shelf never rests on them" /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+      <Table.Td ta="center"><No /></Table.Td>
+    </Table.Tr>
+    <Table.Tr>
+      <Table.Td><Cap title="Position without a render" note="CoverFlow: useCoverFlow with getPosition and subscribe. Carousel: scrollProgress and the scroll event of the Embla API" /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+    </Table.Tr>
+    <Table.Tr>
+      <Table.Td><Cap title="Responsive sizes" note="CoverFlow follows its container, and takes breakpoint objects on top. Carousel: slideSize and slideGap, by viewport or by container" /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+    </Table.Tr>
+    <Table.Tr>
+      <Table.Td><Cap title="Slides as wide as the page" note="CoverFlow keeps a cover within 52% of its container" /></Table.Td>
+      <Table.Td ta="center"><No /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+    </Table.Tr>
+    <Table.Tr>
+      <Table.Td><Cap title="Vertical orientation" /></Table.Td>
+      <Table.Td ta="center"><No /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+    </Table.Tr>
+    <Table.Tr>
+      <Table.Td><Cap title="Endless loop" note="Embla's loop option: a shelf has two ends" /></Table.Td>
+      <Table.Td ta="center"><No /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+    </Table.Tr>
+    <Table.Tr>
+      <Table.Td><Cap title="Autoplay and other plugins" note="Embla plugins" /></Table.Td>
+      <Table.Td ta="center"><No /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+    </Table.Tr>
+    <Table.Tr>
+      <Table.Td><Cap title="Built-in previous and next buttons" note="CoverFlow: CoverFlow.Label and CoverFlow.Scrubber, and the controller for buttons of your own" /></Table.Td>
+      <Table.Td ta="center"><No /></Table.Td>
+      <Table.Td ta="center"><Yes /></Table.Td>
+    </Table.Tr>
+  </Table.Tbody>
+</Table>
+
 ## Usage
+
+Drag the shelf and let it go, swipe sideways on a trackpad, press a cover, or focus it and use the arrow keys. A flick is thrown past several covers, slows down and lands exactly on one.
 
 <Demo data={demos.hero} />
 
+Every child with a `value` is a cover: a `CoverFlow.Item`, or a component of yours that renders one and is given its `value` and `label`. Any other child, such as `CoverFlow.Label` and `CoverFlow.Scrubber`, goes under the shelf, in order.
+
+`label` is required, since a cover is often a bare image: it is what a screen reader says and what `CoverFlow.Label` shows. The images themselves take `alt=""`, or the name would be read twice.
+
+{/* Once the component's Mantine Extensions Tutorial is public on YouTube, it goes here, after
+Usage: import { Tutorial } from './components/Tutorial/Tutorial', then a "## Video tutorial"
+heading and <Tutorial n id title summary version seconds published />, its values copied from the
+hub's components/tutorials/tutorials.ts. The README gets a "## Video tutorial" section too. */}
+
+## Look
+
+Every distance is a share of the cover's width, so one set of values holds for any size and any shape.
+
 <Demo data={demos.configurator} />
+
+## Shape
+
+`ratio` is the width of a cover divided by its height, as in Mantine's `AspectRatio`: `2 / 3` for a book, `16 / 9` for a slide. Nothing else has to change.
+
+<Demo data={demos.books} />
+
+## Size
+
+`itemWidth` is the largest width of a cover, and a cover is never wider than 52% of the shelf. The shelf follows its container and not the window, so it fits a sidebar or a phone as it is. Move the slider to resize it:
+
+<Demo data={demos.slides} />
+
+`itemWidth`, `ratio`, `angle`, `spacing`, `depth`, `centerScale` and `visibleItems` also take an object with breakpoints. It is written as CSS media queries, with no render when the window is resized:
+
+<Demo data={demos.responsive} />
+
+## Controlled
+
+`CoverFlow` is a select: `value`, `defaultValue` and `onChange` work as in any Mantine input. When the parent does not accept the new value, the shelf turns back to the old one.
+
+<Demo data={demos.controlled} />
+
+## When it reports
+
+`onChange` is called once per gesture, as soon as the cover is certain: at once for a key, a click or the controller, on landing for a drag, a flick, the wheel or the scrubber, since the hand can still catch the shelf. `onActiveChange` is called every time another cover takes the centre, also while the shelf swings past it: use it for a preview or a sound, not for expensive work.
+
+<Demo data={demos.callbacks} />
+
+## Controller
+
+`useCoverFlow` returns a stable controller for one shelf, with `next`, `previous` and `scrollTo`. `getPosition` and `subscribe` give the position as a continuous number: `3.4` is 40% of the way from cover 3 to cover 4. The listener is called after every painted frame while the shelf moves, and once at rest. None of them renders the component.
+
+<Demo data={demos.controller} />
+
+## Disabled covers
+
+A disabled cover stays on the shelf and passes through the centre, but the shelf never rests on it.
+
+<Demo data={demos.disabled} />
+
+## Forms
+
+With `name` the shelf renders a hidden input with the chosen value, and `form` links it to a form elsewhere on the page.
+
+<Demo data={demos.form} />
+
+## Any content
+
+A cover can be any component, and its reflection is the live component: there is no second copy, so ids, fields and videos are never doubled. A press on a button, a link or a field of the cover at the centre is its own and does not drag the shelf; add `data-no-drag` to anything else that should not.
+
+<Demo data={demos.live} />
+
+The reflection uses two CSS features that are not standard: `-webkit-box-reflect` in Chrome, Edge and Safari, and `-moz-element()` in Firefox. A browser with neither shows the shelf without reflections. Set `withReflection={false}` to do without them everywhere.
+
+Give the images a size close to the one on screen: a browser decodes a large image the first time it comes into view, and that can cost a frame.
+
+## Accessibility
+
+- The shelf is a `listbox` with one tab stop, and the covers are its options. The left and right arrows move by one cover, Page Up and Page Down by a side of the shelf, Home and End to the ends, and all of them skip the disabled ones. In a right-to-left page the first cover is on the right, and the arrows follow.
+- Set `ariaLabel` to say what the shelf is for: `Cover flow` is only a default.
+- A screen reader hears the chosen cover at once, and not every cover that swings past.
+- With `prefers-reduced-motion` the chosen cover is at the centre at once, with a short fade instead of the swing.
+- A vertical wheel or swipe over the shelf always scrolls the page.
+
+## Styles API
+
+`CoverFlow` supports [Styles API](https://mantine.dev/styles/styles-api/), you can add styles to any inner element of the component with `classNames` prop. Follow [Styles API](https://mantine.dev/styles/styles-api/) documentation to learn more.
+
+<Demo data={demos.stylesApi} />
+
+A cover that is not a rectangle, such as a transparent image, needs its face taken away: `styles={{ cover: { overflow: 'visible', boxShadow: 'none', background: 'none' } }}`.
