@@ -15,6 +15,11 @@
 
 </div>
 
+<div align="center">
+  <p><img src="https://raw.githubusercontent.com/gfazioli/gfazioli/master/glancecard/mantine-cover-flow.svg" width="880" alt="mantine-cover-flow at a glance, refreshed daily: commits, releases, stars, issues and pull requests, a year of commit activity, the weekly rhythm, languages, latest commits and releases, contributors" /><br>
+  <sub>Made with <a href="https://github.com/gfazioli/glancecard">glancecard</a> · refreshed daily</sub></p>
+</div>
+
 ## Overview
 
 This component is created on top of the [Mantine](https://mantine.dev/) library.
@@ -24,7 +29,7 @@ It requires **Mantine 9.x** and **React 19**.
 
 > [!note]
 >
-> → [Demo and Documentation](https://gfazioli.github.io/mantine-cover-flow/) → [Youtube Video](https://www.youtube.com/playlist?list=PL85tTROKkZrWyqCcmNCdWajpx05-cTal4) → [More Mantine Components](https://mantine-extensions.vercel.app/)
+> → [Demo and Documentation](https://gfazioli.github.io/mantine-cover-flow/) → [More Mantine Components](https://mantine-extensions.vercel.app/)
 
 ## Features
 
