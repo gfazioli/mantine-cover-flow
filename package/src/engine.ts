@@ -356,6 +356,11 @@ export class CoverFlowEngine implements CoverFlowController {
     return nearestEnabled(this.entries, index, direction);
   }
 
+  /** Where the shelf rests: on its value, or on the first cover when nothing is chosen. */
+  private get home() {
+    return this.value === null && this.entries.length ? this.nearest(0) : this.indexOf(this.value);
+  }
+
   private isEnabled(index: number) {
     const entry = this.entries[index];
     return !!entry && !entry.disabled;
@@ -417,9 +422,9 @@ export class CoverFlowEngine implements CoverFlowController {
 
   private setValue(value: CoverFlowValue | null) {
     const changed = value !== this.value;
-    const home = this.indexOf(value);
     this.waiting = false;
     this.value = value;
+    const { home } = this;
 
     if (this.fresh) {
       this.fresh = false;
@@ -438,10 +443,9 @@ export class CoverFlowEngine implements CoverFlowController {
       const answered =
         value === this.reported && (this.move?.commit === 'landing' || !!this.wheel.timer);
       this.reported = null;
-      const to = value === null ? this.nearest(0) : home;
-      if (!answered && to >= 0 && (this.move?.to ?? this.position) !== to) {
+      if (!answered && home >= 0 && (this.move?.to ?? this.position) !== home) {
         this.endWheel();
-        this.travel(to, 'never');
+        this.travel(home, 'never');
       }
       return;
     }
@@ -451,7 +455,7 @@ export class CoverFlowEngine implements CoverFlowController {
   /** At rest on a cover the owner did not accept: back to the value. */
   private goHome() {
     const busy = this.move || this.drag || this.scrub || this.wheel.timer;
-    const home = this.indexOf(this.value);
+    const { home } = this;
     if (!busy && !this.waiting && home >= 0 && home !== this.position) {
       this.travel(home, 'never');
     }
@@ -689,7 +693,7 @@ export class CoverFlowEngine implements CoverFlowController {
     this.endWheel();
     this.stage?.removeAttribute('data-dragging');
     if (!this.move || landing) {
-      const home = this.indexOf(this.value);
+      const { home } = this;
       this.travel(home >= 0 ? home : this.nearest(this.position), 'never');
     }
   }
@@ -1040,7 +1044,8 @@ export class CoverFlowEngine implements CoverFlowController {
     if (held) {
       this.halt();
     } else {
-      this.run(this.nearest(this.scrubPosition(event, grip)), W_STEP, this.velocity, 'landing');
+      // Held, it has not chosen yet: the hand may still drag it elsewhere.
+      this.run(this.nearest(this.scrubPosition(event, grip)), W_STEP, this.velocity, 'never');
     }
   };
 
@@ -1055,7 +1060,10 @@ export class CoverFlowEngine implements CoverFlowController {
   private onScrubEnd = () => {
     if (this.scrub) {
       this.scrub = null;
-      if (!this.move) {
+      if (this.move && this.isEnabled(this.move.to)) {
+        this.move.commit = 'landing';
+        this.move.landed = false;
+      } else {
         this.release(0);
       }
     }

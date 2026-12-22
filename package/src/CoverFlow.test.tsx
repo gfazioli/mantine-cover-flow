@@ -489,6 +489,12 @@ describe('value', () => {
     expect(centre()).toBe(at('b'));
     expect(chosen()).toBeUndefined();
     expect(onChange).not.toHaveBeenCalled();
+
+    // And when the owner refuses another.
+    key('ArrowRight');
+    expect(onChange.mock.calls).toEqual([['c']]);
+    settle();
+    expect(centre()).toBe(at('b'));
   });
 
   it.each([
@@ -721,6 +727,16 @@ describe('label and scrubber', () => {
     expect(onChange).not.toHaveBeenCalled();
     settle();
     expect(onChange.mock.calls).toEqual([['d']]);
+
+    // Held until the shelf gets there, then dragged on: still one gesture.
+    fireEvent.pointerDown(scrubber, { clientX: 0 });
+    settle();
+    fireEvent.pointerMove(scrubber, { clientX: 300 });
+    settle();
+    expect(onChange).toHaveBeenCalledTimes(1);
+    fireEvent.pointerUp(scrubber, { clientX: 300 });
+    settle();
+    expect(onChange.mock.calls).toEqual([['d'], ['g']]);
   });
 });
 
