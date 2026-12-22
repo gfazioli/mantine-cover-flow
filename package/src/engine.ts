@@ -130,6 +130,31 @@ const sameEntries = (a: CoverFlowEntry[], b: CoverFlowEntry[]) =>
   a.length === b.length &&
   a.every((entry, i) => entry.value === b[i].value && !entry.disabled === !b[i].disabled);
 
+export const indexOfValue = (entries: CoverFlowEntry[], value: CoverFlowValue | null) =>
+  entries.findIndex((entry) => entry.value === value);
+
+/** The cover to choose when the one at `index` cannot be: that place first, then its neighbours. */
+export function nearestEnabled(entries: CoverFlowEntry[], index: number, direction = 1) {
+  const last = Math.max(0, entries.length - 1);
+  const from = clamp(Math.round(index), 0, last);
+  for (let k = 0; k <= last; k++) {
+    for (const at of [from + k * direction, from - k * direction]) {
+      if (entries[at] && !entries[at].disabled) {
+        return at;
+      }
+    }
+  }
+  return from;
+}
+
+function capture(element: HTMLElement | null, pointerId: number) {
+  try {
+    element?.setPointerCapture(pointerId);
+  } catch {
+    // The pointer is already gone.
+  }
+}
+
 /**
  * The shelf's position, its motion and its input. It knows nothing of React: it writes the poses
  * on the elements it is given, and nothing runs while the shelf is at rest.
@@ -172,20 +197,16 @@ export class CoverFlowEngine implements CoverFlowController {
   private activeValue: CoverFlowValue | null = null;
   private activeElement: HTMLElement | null = null;
 
-  /** The owner's value, and where its cover is: what the shelf shows when nobody touches it */
+  /** The owner's value: what the shelf shows when nobody touches it */
   private value: CoverFlowValue | null = null;
-  private home: number | null = null;
   /** The last value reported, until another one comes from outside */
   private reported: CoverFlowValue | null = null;
-  /** The newest of the two, so that nothing is reported twice */
-  private latest: CoverFlowValue | null = null;
   /** A value was reported and the owner has not answered yet */
   private waiting = false;
   /** No position to keep: the next value is taken without moving */
   private fresh = true;
 
   private listeners = new Set<(state: CoverFlowState) => void>();
-  private activeListeners = new Set<() => void>();
 
   // --- The controller ---------------------------------------------------------------------------
 
@@ -210,13 +231,6 @@ export class CoverFlowEngine implements CoverFlowController {
   };
 
   // --- What the component uses ------------------------------------------------------------------
-
-  subscribeActive = (listener: () => void) => {
-    this.activeListeners.add(listener);
-    return () => {
-      this.activeListeners.delete(listener);
-    };
-  };
 
   getActiveIndex = () => this.active;
 
@@ -268,14 +282,10 @@ export class CoverFlowEngine implements CoverFlowController {
     this.stageListeners = null;
     cancelAnimationFrame(this.frame);
     this.frame = 0;
-    window.clearTimeout(this.wheel.timer);
     if (this.move) {
       this.position = this.move.to;
     }
-    this.move = null;
-    this.velocity = 0;
-    this.drag = null;
-    this.scrub = null;
+    this.cancel();
     this.waiting = false;
     this.fresh = true;
     this.stage = null;
@@ -336,25 +346,14 @@ export class CoverFlowEngine implements CoverFlowController {
     }
   }
 
-  /** The cover to choose when the one at `index` cannot be: that place first, then its neighbours. */
-  nearest(index: number, direction = 1) {
-    const last = Math.max(0, this.entries.length - 1);
-    const from = clamp(Math.round(index), 0, last);
-    for (let k = 0; k <= last; k++) {
-      if (this.isEnabled(from + k * direction)) {
-        return from + k * direction;
-      }
-      if (this.isEnabled(from - k * direction)) {
-        return from - k * direction;
-      }
-    }
-    return from;
-  }
-
   // --- Covers and value -------------------------------------------------------------------------
 
   private indexOf(value: CoverFlowValue | null) {
-    return value === null ? -1 : this.entries.findIndex((entry) => entry.value === value);
+    return indexOfValue(this.entries, value);
+  }
+
+  private nearest(index: number, direction = 1) {
+    return nearestEnabled(this.entries, index, direction);
   }
 
   private isEnabled(index: number) {
@@ -409,21 +408,19 @@ export class CoverFlowEngine implements CoverFlowController {
 
   private setValue(value: CoverFlowValue | null) {
     const changed = value !== this.value;
-    const index = this.indexOf(value);
+    const home = this.indexOf(value);
     this.waiting = false;
     this.value = value;
-    this.latest = value;
-    this.home = index >= 0 ? index : null;
 
     if (this.fresh) {
       this.fresh = false;
-      this.position = this.home ?? this.nearest(this.position);
+      this.position = home >= 0 ? home : this.nearest(this.position);
       this.reported = null;
       this.paint(true);
       return;
     }
 
-    if (this.home === null || this.drag?.started || this.scrub) {
+    if (home < 0 || this.drag?.started || this.scrub) {
       return;
     }
 
@@ -431,8 +428,8 @@ export class CoverFlowEngine implements CoverFlowController {
       // A late answer to an earlier report does not pull back a shelf thrown again since.
       const answered = value === this.reported && this.move?.commit === 'landing';
       this.reported = null;
-      if (!answered && (this.move?.to ?? this.position) !== this.home) {
-        this.travel(this.home, 'never');
+      if (!answered && (this.move?.to ?? this.position) !== home) {
+        this.travel(home, 'never');
       }
       return;
     }
@@ -442,17 +439,17 @@ export class CoverFlowEngine implements CoverFlowController {
   /** At rest on a cover the owner did not accept: back to the value. */
   private goHome() {
     const busy = this.move || this.drag || this.scrub || this.wheel.timer;
-    if (!busy && !this.waiting && this.home !== null && this.home !== this.position) {
-      this.travel(this.home, 'never');
+    const home = this.indexOf(this.value);
+    if (!busy && !this.waiting && home >= 0 && home !== this.position) {
+      this.travel(home, 'never');
     }
   }
 
   private commit(index: number) {
     const value = this.entries[index]?.value;
-    if (value === undefined || value === this.latest) {
+    if (value === undefined || value === (this.waiting ? this.reported : this.value)) {
       return;
     }
-    this.latest = value;
     this.reported = value;
     this.waiting = true;
     this.options.onCommit(value);
@@ -468,9 +465,7 @@ export class CoverFlowEngine implements CoverFlowController {
     const distance = index - this.painted;
     const previous = this.poses.get(element);
     if (isOffShelf(distance, this.options.side)) {
-      if (!element.hasAttribute('data-off')) {
-        element.setAttribute('data-off', '');
-      }
+      element.toggleAttribute('data-off', true);
       this.poses.delete(element);
       return;
     }
@@ -532,16 +527,12 @@ export class CoverFlowEngine implements CoverFlowController {
 
   private setActive(index: number) {
     const value = this.entries[index]?.value ?? null;
-    const indexChanged = index !== this.active;
-    const valueChanged = value !== this.activeValue;
+    const changed = value !== this.activeValue;
     this.active = index;
     this.activeValue = value;
     this.markActive(value === null ? null : (this.elements.get(value) ?? null));
 
-    if (indexChanged || valueChanged) {
-      this.activeListeners.forEach((listener) => listener());
-    }
-    if (valueChanged && value !== null) {
+    if (changed && value !== null) {
       if (this.reduced) {
         this.fade();
       }
@@ -743,6 +734,10 @@ export class CoverFlowEngine implements CoverFlowController {
     return !this.options.disabled && this.entries.length > 0;
   }
 
+  private get movable() {
+    return this.interactive && this.entries.length > 1;
+  }
+
   /** 1 when the next cover is on the right, -1 when it is on the left. */
   private get sign() {
     return this.stage && getComputedStyle(this.stage).direction === 'rtl' ? -1 : 1;
@@ -766,7 +761,7 @@ export class CoverFlowEngine implements CoverFlowController {
 
   private onPointerDown = (event: PointerEvent) => {
     this.clickUntil = 0;
-    if (event.button || !event.isPrimary || !this.interactive || this.entries.length < 2) {
+    if (event.button || !event.isPrimary || !this.movable) {
       return;
     }
     const cover = this.coverAt(event.target);
@@ -806,12 +801,8 @@ export class CoverFlowEngine implements CoverFlowController {
       drag.x = event.clientX;
       drag.raw = this.unrubbed();
       this.stage?.setAttribute('data-dragging', '');
-      try {
-        // Only now: captured at the press, the click would go to the stage and not to the cover.
-        this.stage?.setPointerCapture(drag.id);
-      } catch {
-        // The pointer is already gone: the document still follows it.
-      }
+      // Only now: captured at the press, the click would go to the stage and not to the cover.
+      capture(this.stage, drag.id);
     }
     const raw = drag.raw - (drag.sign * (event.clientX - drag.x)) / drag.step;
     if (raw < 0) {
@@ -882,7 +873,7 @@ export class CoverFlowEngine implements CoverFlowController {
       return;
     }
     // Faded out past `visibleItems` at this breakpoint: there is nothing to press.
-    if (!(parseFloat(getComputedStyle(cover.element).opacity) < 0.05)) {
+    if (Math.abs(cover.index - this.painted) < this.visibleSide + 0.95) {
       this.goTo(cover.index);
     }
   };
@@ -932,12 +923,16 @@ export class CoverFlowEngine implements CoverFlowController {
     event.preventDefault();
   };
 
-  /** Covers a page moves: the ones on a side at the current breakpoint. */
-  private get page() {
+  /** Covers on a side of the centre at the current breakpoint. */
+  private get visibleSide() {
     const visible = this.stage
       ? parseFloat(getComputedStyle(this.stage).getPropertyValue('--cf-visible'))
       : NaN;
-    return Math.max(1, Math.floor(Number.isNaN(visible) ? this.options.side : (visible - 1) / 2));
+    return Number.isNaN(visible) ? this.options.side : (visible - 1) / 2;
+  }
+
+  private get page() {
+    return Math.max(1, Math.floor(this.visibleSide));
   }
 
   private endWheel() {
@@ -948,7 +943,7 @@ export class CoverFlowEngine implements CoverFlowController {
   /** Sideways only: a vertical wheel is the page's. The system sends its own momentum, so the
    *  shelf follows it one to one and snaps when it fades. */
   private onWheel = (event: WheelEvent) => {
-    if (!this.interactive || !this.options.withWheel || this.entries.length < 2 || event.ctrlKey) {
+    if (!this.movable || !this.options.withWheel || event.ctrlKey) {
       return;
     }
     let delta = event.deltaX || (event.shiftKey ? event.deltaY : 0);
@@ -1013,7 +1008,7 @@ export class CoverFlowEngine implements CoverFlowController {
   }
 
   private onScrubStart = (event: PointerEvent) => {
-    if (event.button || !event.isPrimary || !this.interactive || this.entries.length < 2) {
+    if (event.button || !event.isPrimary || !this.movable) {
       return;
     }
     const thumb = this.thumb!.getBoundingClientRect();
@@ -1021,11 +1016,7 @@ export class CoverFlowEngine implements CoverFlowController {
     const grip = held ? event.clientX - thumb.left : thumb.width / 2;
     this.endWheel();
     this.scrub = { grip };
-    try {
-      this.scrubber!.setPointerCapture(event.pointerId);
-    } catch {
-      // The pointer is already gone.
-    }
+    capture(this.scrubber, event.pointerId);
     this.sample();
     if (held) {
       this.halt();

@@ -6,7 +6,7 @@ export const CoverFlowStylesApi: StylesApiData<CoverFlowFactory> = {
     root: 'Root element, the container the covers are sized on',
     stage: 'The listbox: it takes the focus and every gesture, and draws the focus ring',
     scene: 'Box with the perspective and the mask that fades the edges and the reflections',
-    item: 'CoverFlow.Item root, an option of the listbox: the engine writes its pose here',
+    item: "CoverFlow.Item root, an option of the listbox: its transform, opacity, filter and z-index are the shelf's, so style the cover",
     cover: 'Face of a cover, with its radius, shadow and background',
     label: 'CoverFlow.Label root',
     labelTitle: 'First line of the label',
