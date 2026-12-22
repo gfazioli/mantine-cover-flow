@@ -1232,9 +1232,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@gfazioli/mantine-led@workspace:*, @gfazioli/mantine-led@workspace:package":
+"@gfazioli/mantine-cover-flow@workspace:*, @gfazioli/mantine-cover-flow@workspace:package":
   version: 0.0.0-use.local
-  resolution: "@gfazioli/mantine-led@workspace:package"
+  resolution: "@gfazioli/mantine-cover-flow@workspace:package"
   peerDependencies:
     "@mantine/core": ">=9.0.0"
     "@mantine/hooks": ">=9.0.0"
@@ -5950,7 +5950,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "extension-template-docs@workspace:docs"
   dependencies:
-    "@gfazioli/mantine-led": "workspace:*"
+    "@gfazioli/mantine-cover-flow": "workspace:*"
     "@mantine/code-highlight": "npm:9.9.0"
     "@mantine/core": "npm:9.9.0"
     "@mantine/hooks": "npm:9.9.0"

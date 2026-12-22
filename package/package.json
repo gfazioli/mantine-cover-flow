@@ -1,16 +1,20 @@
 {
-  "name": "@gfazioli/mantine-led",
+  "name": "@gfazioli/mantine-cover-flow",
   "version": "0.9.3",
   "private": true,
-  "description": "A highly customizable LED indicator component for React applications built with Mantine. Provides visual feedback for status indicators with support for colors, sizes, animations, and controlled states.",
-  "homepage": "https://gfazioli.github.io/mantine-led/",
+  "description": "A shelf of covers in 3D to choose from by sight: drag it, flick it or use the arrow keys, and it slows down, snaps to a cover and mirrors them all on the floor.",
+  "homepage": "https://gfazioli.github.io/mantine-cover-flow/",
   "packageManager": "yarn@4.0.1",
   "license": "MIT",
   "author": "Giovambattista Fazioli <giovambattista.fazioli@gmail.com>",
   "keywords": [
+    "3d",
+    "carousel",
     "component",
+    "cover-flow",
+    "coverflow",
     "extension",
-    "led",
+    "gallery",
     "library",
     "mantine",
     "mantine-ui",
@@ -19,6 +23,7 @@
     "react",
     "react-component",
     "reactjs",
+    "select",
     "typescript",
     "ui"
   ],
@@ -39,12 +44,12 @@
     "./styles.css": "./dist/styles.css",
     "./styles.layer.css": "./dist/styles.layer.css"
   },
-  "repository": "https://github.com/gfazioli/mantine-led.git",
+  "repository": "https://github.com/gfazioli/mantine-cover-flow.git",
   "peerDependencies": {
     "@mantine/core": ">=9.0.0",
     "@mantine/hooks": ">=9.0.0",
     "react": "^18.x || ^19.x",
     "react-dom": "^18.x || ^19.x"
   },
-  "bugs": "https://github.com/gfazioli/mantine-led/issues"
+  "bugs": "https://github.com/gfazioli/mantine-cover-flow/issues"
 }

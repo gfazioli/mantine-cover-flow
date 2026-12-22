@@ -25,12 +25,12 @@ export interface PackageData {
 }
 
 export const PACKAGE_DATA: PackageData = {
-  packageName: '@gfazioli/mantine-led',
+  packageName: '@gfazioli/mantine-cover-flow',
   packageDescription:
-    'A highly customizable LED indicator component for React applications built with Mantine. Provides visual feedback for status indicators with support for colors, sizes, animations, and controlled states.',
-  mdxFileUrl: 'https://github.com/gfazioli/mantine-led/blob/master/docs/docs.mdx',
-  repositoryUrl: 'https://github.com/gfazioli/mantine-led',
-  licenseUrl: 'https://github.com/gfazioli/mantine-led/blob/master/LICENSE',
+    'A shelf of covers in 3D to choose from by sight: drag it, flick it or use the arrow keys, and it slows down, snaps to a cover and mirrors them all on the floor.',
+  mdxFileUrl: 'https://github.com/gfazioli/mantine-cover-flow/blob/master/docs/docs.mdx',
+  repositoryUrl: 'https://github.com/gfazioli/mantine-cover-flow',
+  licenseUrl: 'https://github.com/gfazioli/mantine-cover-flow/blob/master/LICENSE',
   author: {
     name: 'Giovambattista Fazioli',
     githubUsername: 'gfazioli',

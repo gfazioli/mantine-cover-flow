@@ -1,0 +1,336 @@
+/* Registered, so that every cover inherits a length and a number already resolved: unregistered,
+   each one would resolve the container units and the cosine by itself, in every frame. */
+@property --cf-w {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 220px;
+}
+
+@property --cf-gap {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0.8;
+}
+
+.root {
+  --cf-dir: 1;
+
+  position: relative;
+  width: 100%;
+  container-type: inline-size;
+  -webkit-tap-highlight-color: transparent;
+
+  @mixin rtl {
+    --cf-dir: -1;
+  }
+}
+
+.stage {
+  /* One length drives the scene: the width of a cover, capped by the container. */
+  --cf-w: min(var(--cf-item-width), 52cqw);
+  --cf-h: calc(var(--cf-w) / var(--cf-ratio));
+
+  /* From the centre to the first side cover: its inner edge, projected, tucks 4% of a cover behind
+     the centre one, for any angle, depth and scale. */
+  --cf-near: calc(0.5 * sin(var(--cf-angle)));
+  --cf-inner: calc(0.5 * var(--cf-center-scale) - 0.04);
+  --cf-gap: calc(
+    0.5 * cos(var(--cf-angle)) + var(--cf-inner) * (5 + var(--cf-depth) + var(--cf-near)) / 5
+  );
+
+  /* Room above, for a scaled centre or for the near edge of a side cover when the depth is small. */
+  --cf-tallest: max(1, var(--cf-center-scale), 5 / (5 + var(--cf-depth) - var(--cf-near)));
+  --cf-head: calc(var(--cf-h) * (var(--cf-tallest) - 1));
+
+  /* How far above the scene's box reaches, or its mask would cut the shadows. */
+  --cf-bleed: calc(var(--cf-w) * 0.08);
+
+  /* Where the covers stand. */
+  --cf-line: calc(var(--cf-head) + var(--cf-h) + 6px);
+  --cf-floor: 0px;
+
+  position: relative;
+  width: 100%;
+  height: calc(var(--cf-line) + var(--cf-floor));
+  outline: none;
+  user-select: none;
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+
+  &[data-dragging] {
+    cursor: grabbing;
+  }
+
+  /* The focus ring, on the cover at the centre, which is flat at rest. It is drawn here because the
+     scene's mask would fade it, and it hides while the covers swing. */
+  &::after {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    top: calc(var(--cf-line) - var(--cf-h) * var(--cf-center-scale));
+    left: calc(50% - var(--cf-w) * var(--cf-center-scale) / 2);
+    width: calc(var(--cf-w) * var(--cf-center-scale));
+    height: calc(var(--cf-h) * var(--cf-center-scale));
+    border-radius: calc(var(--cf-radius) * var(--cf-center-scale));
+    outline: 2px solid var(--mantine-primary-color-filled);
+    outline-offset: 3px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &[data-focus-ring='auto']:focus-visible::after,
+  &[data-focus-ring='always']:focus::after {
+    opacity: 1;
+    transition: opacity 120ms ease;
+  }
+
+  &[data-moving]::after {
+    opacity: 0 !important;
+    transition: none !important;
+  }
+}
+
+.root[data-with-reflection] .stage {
+  --cf-floor: calc(var(--cf-h) * var(--cf-reflection-size));
+}
+
+/* The camera is level with the floor line, so every cover, at any depth, stands on the same line of
+   the screen, and one mask on this flat box fades all the reflections at once. */
+.scene {
+  --cf-floor-fade: linear-gradient(#000 0 0);
+  --cf-edge-fade: linear-gradient(#000 0 0);
+
+  position: absolute;
+  inset: calc(var(--cf-bleed) * -1) 0 0;
+  overflow-x: clip;
+  overflow-y: visible;
+  perspective: calc(var(--cf-w) * 5);
+  perspective-origin: 50% calc(var(--cf-bleed) + var(--cf-line));
+}
+
+.root[data-with-reflection] .scene {
+  --cf-floor-top: calc(var(--cf-bleed) + var(--cf-line));
+  --cf-floor-fade: linear-gradient(
+    to bottom,
+    #000 calc(var(--cf-floor-top) + 1px),
+    rgb(0 0 0 / var(--cf-reflection-opacity)) calc(var(--cf-floor-top) + 1px),
+    rgb(0 0 0 / calc(var(--cf-reflection-opacity) * 0.35))
+      calc(var(--cf-floor-top) + var(--cf-floor) * 0.5),
+    transparent calc(var(--cf-floor-top) + var(--cf-floor))
+  );
+}
+
+.root[data-fade-edges] .scene {
+  --cf-edge-fade: linear-gradient(
+    to right,
+    transparent,
+    #000 min(8%, 56px),
+    #000 calc(100% - min(8%, 56px)),
+    transparent
+  );
+}
+
+.root:is([data-with-reflection], [data-fade-edges]) .scene {
+  mask-image: var(--cf-floor-fade), var(--cf-edge-fade);
+  mask-composite: intersect;
+}
+
+.item {
+  position: absolute;
+  top: calc(var(--cf-bleed) + var(--cf-line) - var(--cf-h));
+  left: calc(50% - var(--cf-w) / 2);
+  width: var(--cf-w);
+  height: var(--cf-h);
+  border-radius: var(--cf-radius);
+  transform-origin: 50% 100%;
+
+  &[data-off] {
+    display: none;
+  }
+}
+
+.stage[data-moving] .item {
+  will-change: transform;
+}
+
+.cover {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  overflow: hidden;
+  background: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-6));
+  box-shadow: 0 0 calc(var(--cf-w) * 0.07) rgb(0 0 0 / 0.35);
+
+  /* A dark cover keeps its edge on a dark page. */
+  &::after {
+    --cf-hairline: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.14));
+
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px var(--cf-hairline);
+    pointer-events: none;
+  }
+
+  & > :is(img, svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+/* A press on a side cover chooses the cover, never what is drawn on it. */
+.item:not([data-active]) .cover > * {
+  pointer-events: none;
+}
+
+.item[data-disabled] .cover > *,
+.root[data-disabled] .cover > * {
+  filter: grayscale(1) contrast(0.55);
+  opacity: 0.55;
+}
+
+/* The mirror paints the live cover: no second copy, so no doubled ids, focus or names. It is opaque,
+   and a near one hides a far one. On the item and never on the cover: WebKit draws no reflection on
+   an element that hides its overflow. */
+.root[data-with-reflection] .item {
+  -webkit-box-reflect: below 1px;
+}
+
+/* Firefox paints a live element as an image. */
+@supports not (-webkit-box-reflect: below 1px) {
+  .root[data-with-reflection] .item::after {
+    content: '';
+    position: absolute;
+    top: calc(100% + 1px);
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--cf-mirror) no-repeat 0 0 / 100% 100%;
+    transform: scaleY(-1);
+    pointer-events: none;
+  }
+}
+
+.label {
+  position: relative;
+  min-height: calc(var(--mantine-font-size-lg) * 1.35 + var(--mantine-font-size-sm) * 1.45);
+  padding-inline: var(--mantine-spacing-md);
+  text-align: center;
+}
+
+.labelTitle {
+  overflow: hidden;
+  color: light-dark(var(--mantine-color-black), var(--mantine-color-white));
+  font-size: var(--mantine-font-size-lg);
+  font-weight: 600;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.labelDescription {
+  overflow: hidden;
+  color: light-dark(var(--mantine-color-gray-7), var(--mantine-color-dark-1));
+  font-size: var(--mantine-font-size-sm);
+  line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Clipped: the rail that carries the thumb moves by its own width and would widen the page. */
+.scrubber {
+  position: relative;
+  width: min(100% - 32px, 280px);
+  height: 24px;
+  margin: var(--mantine-spacing-xs) auto 0;
+  overflow: clip;
+  touch-action: none;
+  cursor: pointer;
+}
+
+.scrubberTrack {
+  position: absolute;
+  inset: 9px 0;
+  border-radius: 99px;
+  background: light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
+}
+
+.scrubberRail {
+  position: absolute;
+  inset-block: 6px;
+  inset-inline-start: 0;
+  width: calc(100% - var(--cf-thumb));
+  pointer-events: none;
+}
+
+.scrubberThumb {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: var(--cf-thumb);
+  border-radius: 99px;
+  background: light-dark(var(--mantine-color-gray-7), var(--mantine-color-dark-1));
+}
+
+/* Nothing to move: every gesture is the page's. */
+.root[data-single] .stage {
+  touch-action: auto;
+  cursor: default;
+}
+
+.root[data-single] .scrubber {
+  visibility: hidden;
+}
+
+.root[data-disabled] {
+  & .stage {
+    touch-action: auto;
+    cursor: not-allowed;
+  }
+
+  & :is(.label, .scrubber) {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .root .scene {
+    mask-image: none !important;
+  }
+
+  .root .item {
+    filter: none !important;
+    -webkit-box-reflect: unset;
+
+    &::after {
+      content: none;
+    }
+  }
+
+  .cover {
+    border: 1px solid CanvasText;
+  }
+
+  .item[aria-selected='true'] .cover {
+    border: 3px solid Highlight;
+  }
+
+  .item[data-disabled] .cover {
+    border-color: GrayText;
+  }
+
+  .scrubberTrack {
+    border: 1px solid CanvasText;
+  }
+
+  .scrubberThumb {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+}

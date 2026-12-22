@@ -12,9 +12,9 @@ export default function HomePage() {
       <PageHeader data={PACKAGE_DATA} />
       <DocsTabs
         docgen={docgen}
-        componentsProps={['Led']}
-        componentsStyles={['Led']}
-        componentPrefix="Led"
+        componentsProps={['CoverFlow', 'CoverFlowItem', 'CoverFlowLabel', 'CoverFlowScrubber']}
+        componentsStyles={['CoverFlow']}
+        componentPrefix="CoverFlow"
         stylesApiData={STYLES_API_DATA}
       >
         <Docs />

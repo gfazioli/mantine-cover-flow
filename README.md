@@ -1,13 +1,13 @@
 # Mantine Led Component
 
-<img alt="Mantine Led" src="https://github.com/gfazioli/mantine-led/blob/master/logo.jpeg" />
+<img alt="Mantine Led" src="https://github.com/gfazioli/mantine-cover-flow/blob/master/logo.jpeg" />
 
 <div align="center">
 
-  [![NPM version](https://img.shields.io/npm/v/%40gfazioli%2Fmantine-led?style=for-the-badge)](https://www.npmjs.com/package/@gfazioli/mantine-led)
-  [![NPM Downloads](https://img.shields.io/npm/dm/%40gfazioli%2Fmantine-led?style=for-the-badge)](https://www.npmjs.com/package/@gfazioli/mantine-led)
-  [![NPM Downloads](https://img.shields.io/npm/dy/%40gfazioli%2Fmantine-led?style=for-the-badge&label=%20&color=f90)](https://www.npmjs.com/package/@gfazioli/mantine-led)
-  ![NPM License](https://img.shields.io/npm/l/%40gfazioli%2Fmantine-led?style=for-the-badge)
+  [![NPM version](https://img.shields.io/npm/v/%40gfazioli%2Fmantine-cover-flow?style=for-the-badge)](https://www.npmjs.com/package/@gfazioli/mantine-cover-flow)
+  [![NPM Downloads](https://img.shields.io/npm/dm/%40gfazioli%2Fmantine-cover-flow?style=for-the-badge)](https://www.npmjs.com/package/@gfazioli/mantine-cover-flow)
+  [![NPM Downloads](https://img.shields.io/npm/dy/%40gfazioli%2Fmantine-cover-flow?style=for-the-badge&label=%20&color=f90)](https://www.npmjs.com/package/@gfazioli/mantine-cover-flow)
+  ![NPM License](https://img.shields.io/npm/l/%40gfazioli%2Fmantine-cover-flow?style=for-the-badge)
 
 ---
 
@@ -19,7 +19,7 @@
 
 This component is created on top of the [Mantine](https://mantine.dev/) library.
 
-The [Mantine Led](https://gfazioli.github.io/mantine-led/) component is a highly customizable LED indicator for React applications built with Mantine. It provides visual feedback for status indicators, notifications, and interactive elements with support for various colors, sizes, animations, and states.
+The [Mantine Led](https://gfazioli.github.io/mantine-cover-flow/) component is a highly customizable LED indicator for React applications built with Mantine. It provides visual feedback for status indicators, notifications, and interactive elements with support for various colors, sizes, animations, and states.
 
 ## Features
 
@@ -35,29 +35,29 @@ The [Mantine Led](https://gfazioli.github.io/mantine-led/) component is a highly
 
 > [!note]
 >
-> → [Demo and Documentation](https://gfazioli.github.io/mantine-led/) → [Youtube Video](https://www.youtube.com/playlist?list=PL85tTROKkZrWyqCcmNCdWajpx05-cTal4) → [More Mantine Components](https://mantine-extensions.vercel.app/)
+> → [Demo and Documentation](https://gfazioli.github.io/mantine-cover-flow/) → [Youtube Video](https://www.youtube.com/playlist?list=PL85tTROKkZrWyqCcmNCdWajpx05-cTal4) → [More Mantine Components](https://mantine-extensions.vercel.app/)
 
 ## Installation
 
 ```sh
-npm install @gfazioli/mantine-led
+npm install @gfazioli/mantine-cover-flow
 ```
 or 
 
 ```sh
-yarn add @gfazioli/mantine-led
+yarn add @gfazioli/mantine-cover-flow
 ```
 
 After installation import package styles at the root of your application:
 
 ```tsx
-import '@gfazioli/mantine-led/styles.css';
+import '@gfazioli/mantine-cover-flow/styles.css';
 ```
 
 ## Usage
 
 ```tsx
-import { Led } from '@gfazioli/mantine-led';
+import { Led } from '@gfazioli/mantine-cover-flow';
 
 function Demo() {
   return  <Led />;
