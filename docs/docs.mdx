@@ -1,6 +1,7 @@
 import { Table, Text } from '@mantine/core';
 import { IconCheck, IconX } from '@tabler/icons-react';
 import { InstallScript } from './components/InstallScript/InstallScript';
+import { Tutorial } from './components/Tutorial/Tutorial';
 import * as demos from './demos';
 
 ## Installation
@@ -116,10 +117,17 @@ Every child with a `value` is a cover: a `CoverFlow.Item`, or a component of you
 
 `label` is required, since a cover is often a bare image: it is what a screen reader says and what `CoverFlow.Label` shows. The images themselves take `alt=""`, or the name would be read twice.
 
-{/* Once the component's Mantine Extensions Tutorial is public on YouTube, it goes here, after
-Usage: import { Tutorial } from './components/Tutorial/Tutorial', then a "## Video tutorial"
-heading and <Tutorial n id title summary version seconds published />, its values copied from the
-hub's components/tutorials/tutorials.ts. The README gets a "## Video tutorial" section too. */}
+## Video tutorial
+
+<Tutorial
+  n={12}
+  id="_oMZQ_woOsI"
+  title="Add a cover flow to your page"
+  summary="Install CoverFlow, fill the shelf from an array with one CoverFlow.Item each, name the cover at the center with CoverFlow.Label and run through them with CoverFlow.Scrubber, drag it, flick it, click it and use the arrow keys, read the choice with value and onChange, set the ratio for books, change the scene with angle, spacing and depth, and put a live component on the shelf, reflection included."
+  version="1.0.0"
+  seconds={122.4}
+  published="2026-12-22"
+/>
 
 ## Look
 
