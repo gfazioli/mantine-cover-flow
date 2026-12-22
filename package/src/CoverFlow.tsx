@@ -321,7 +321,9 @@ export const CoverFlow = factory<CoverFlowFactory>((_props) => {
   // After every render: the engine compares, and does nothing when nothing changed.
   useIsomorphicEffect(() => {
     const previous = known.current;
-    known.current = entries;
+    if (entries.length) {
+      known.current = entries;
+    }
     let next = current;
 
     if (!controlled && entries.length && chosen !== null && chosenIndex < 0) {
@@ -355,6 +357,7 @@ export const CoverFlow = factory<CoverFlowFactory>((_props) => {
     <CoverFlowProvider value={{ getStyles, engine, entries, value: current, id, start, side }}>
       <CoverFlowMediaVariables
         selector={`.${responsiveClassName}`}
+        defaults={defaultProps}
         itemWidth={itemWidth}
         ratio={ratio}
         angle={angle}
@@ -393,7 +396,14 @@ export const CoverFlow = factory<CoverFlowFactory>((_props) => {
         </div>
         {rest}
         {name !== undefined && (
-          <input type="hidden" name={name} form={form} value={current ?? ''} disabled={disabled} />
+          <input
+            type="hidden"
+            name={name}
+            form={form}
+            // A choice waits for its cover to come back, and a form must not send it meanwhile.
+            value={(controlled || chosenIndex >= 0 ? current : null) ?? ''}
+            disabled={disabled}
+          />
         )}
       </Box>
     </CoverFlowProvider>
