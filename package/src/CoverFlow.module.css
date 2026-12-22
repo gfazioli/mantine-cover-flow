@@ -242,7 +242,7 @@
   white-space: nowrap;
 }
 
-/* Clipped: the rail that carries the thumb moves by its own width and would widen the page. */
+/* Clipped: the rail that carries the thumb is as wide as the track and would widen the page. */
 .scrubber {
   position: relative;
   width: min(100% - 32px, 280px);
@@ -262,9 +262,7 @@
 
 .scrubberRail {
   position: absolute;
-  inset-block: 6px;
-  inset-inline-start: 0;
-  width: calc(100% - var(--cf-thumb));
+  inset: 6px 0;
   pointer-events: none;
 }
 

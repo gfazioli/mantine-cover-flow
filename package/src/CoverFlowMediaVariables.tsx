@@ -1,5 +1,4 @@
 import {
-  filterProps,
   getBaseValue,
   getSortedBreakpoints,
   InlineStyles,
@@ -31,19 +30,25 @@ const DIMENSIONS = keys(VARIABLES);
 
 interface CoverFlowMediaVariablesProps extends CoverFlowDimensions {
   selector: string;
+
+  /** What an object with no `base` starts from */
+  defaults: Record<keyof CoverFlowDimensions, number>;
 }
 
-export function CoverFlowMediaVariables({ selector, ...dimensions }: CoverFlowMediaVariablesProps) {
+export function CoverFlowMediaVariables({
+  selector,
+  defaults,
+  ...dimensions
+}: CoverFlowMediaVariablesProps) {
   const theme = useMantineTheme();
 
-  const styles: Record<string, string | undefined> = {};
+  const styles: Record<string, string> = {};
   const queries: Record<string, Record<string, string>> = {};
 
   DIMENSIONS.forEach((prop) => {
     const [variable, toCss] = VARIABLES[prop];
     const value = dimensions[prop] as StyleProp<number | string> | undefined;
-    const base = getBaseValue(value);
-    styles[variable] = base === undefined ? undefined : toCss(base);
+    styles[variable] = toCss(getBaseValue(value) ?? defaults[prop]);
 
     if (typeof value === 'object' && value !== null) {
       keys(theme.breakpoints).forEach((breakpoint) => {
@@ -60,14 +65,14 @@ export function CoverFlowMediaVariables({ selector, ...dimensions }: CoverFlowMe
     styles: queries[breakpoint.value],
   }));
 
-  return <InlineStyles styles={filterProps(styles)} media={media} selector={selector} />;
+  return <InlineStyles styles={styles} media={media} selector={selector} />;
 }
 
 /** The largest value of a responsive prop: the covers to mount for every breakpoint. */
 export function getLargestValue(value: StyleProp<number> | undefined, fallback: number): number {
   const values =
     typeof value === 'object' && value !== null
-      ? Object.values(value as Record<string, number | undefined>)
+      ? Object.values({ base: fallback, ...(value as Record<string, number | undefined>) })
       : [value];
   const numbers = values.filter((item): item is number => typeof item === 'number');
   return numbers.length ? Math.max(...numbers) : fallback;

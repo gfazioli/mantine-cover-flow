@@ -103,6 +103,7 @@ export const mantineComponentsInputsNavigation: MantineComponentLink[] = [
     title: 'Cover Flow',
     href: 'https://gfazioli.github.io/mantine-cover-flow',
     newWindow: true,
+    new: true,
   },
   {
     key: 'depth-select',
@@ -149,7 +150,6 @@ export const mantineComponentsEffectsAnimations: MantineComponentLink[] = [
     title: 'Glass',
     href: 'https://gfazioli.github.io/mantine-glass',
     newWindow: true,
-    new: true,
   },
   {
     key: 'marquee',

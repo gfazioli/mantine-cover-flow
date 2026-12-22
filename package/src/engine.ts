@@ -398,7 +398,16 @@ export class CoverFlowEngine implements CoverFlowController {
 
     if (this.move) {
       const target = this.indexOf(previous[this.move.to]?.value ?? null);
-      this.move.to = target >= 0 ? target : this.nearest(this.move.to);
+      // A gesture has not chosen yet, so it cannot land on a cover disabled in the meantime.
+      const landing = this.move.commit === 'landing';
+      if (target >= 0 && (!landing || this.isEnabled(target))) {
+        this.move.to = target;
+      } else {
+        this.move.to = this.nearest(target >= 0 ? target : this.move.to);
+        if (landing && !this.isEnabled(this.move.to)) {
+          this.move.commit = 'never';
+        }
+      }
       this.move.offset = this.position - this.move.to;
       this.move.velocity = this.velocity;
       this.move.start = now();

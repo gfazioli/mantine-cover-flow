@@ -150,6 +150,21 @@ describe('CoverFlow', () => {
 });
 
 describe('children', () => {
+  it('starts from the default below the first breakpoint of an object with no base', () => {
+    const { container } = render(
+      <CoverFlow ratio={{ sm: 0.5 }} visibleItems={{ md: 3 }}>
+        {items()}
+      </CoverFlow>
+    );
+    const css = [...container.querySelectorAll('style')]
+      .map((style) => style.textContent!)
+      .find((text) => text.includes('--cf-ratio'));
+    expect(css).toMatch(/^[^@]*--cf-ratio:\s*1;/);
+    expect(css).toMatch(/^[^@]*--cf-visible:\s*9;/);
+    // Four on a side below md: `e` is one of them.
+    expect(cover('e')).not.toHaveAttribute('data-off');
+  });
+
   it('opens fragments, takes a wrapper with a value as a cover and leaves the rest below', () => {
     const Mine = ({ value, label }: { value: string; label: string }) => (
       <CoverFlow.Item value={value} label={label}>
@@ -533,6 +548,42 @@ describe('covers that change', () => {
     update(shelf(['a', 'b']));
     expect(chosen()).toBe(at('b'));
     expect(onChange).toHaveBeenCalledTimes(2);
+  });
+
+  it('sends nothing while the shelf is empty, and keeps the choice for when its cover is back', () => {
+    const onChange = jest.fn();
+    const shelf = (names: string[]) => (
+      <CoverFlow name="cover" defaultValue="b" onChange={onChange}>
+        {items(names)}
+      </CoverFlow>
+    );
+    const input = () => document.querySelector<HTMLInputElement>('input[name="cover"]')!.value;
+    const { update } = render(shelf(['a', 'b']));
+    update(shelf([]));
+    expect(input()).toBe('');
+    update(shelf(['a', 'b']));
+    expect(input()).toBe('b');
+    expect(centre()).toBe(at('b'));
+    expect(onChange).not.toHaveBeenCalled();
+    update(shelf([]));
+    update(shelf(['c', 'd']));
+    expect(input()).toBe('d');
+    expect(onChange.mock.calls).toEqual([['d']]);
+  });
+
+  it('does not land on a cover disabled in flight', () => {
+    const onChange = jest.fn();
+    const shelf = (disabled: string[]) => (
+      <CoverFlow onChange={onChange}>{items(NAMES, disabled)}</CoverFlow>
+    );
+    const { update } = render(shelf([]));
+    drag(-1.7 * STEP);
+    wait(16);
+    update(shelf(['c']));
+    settle();
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).not.toHaveBeenCalledWith('c');
+    expect(chosen()).toBe(centre());
   });
 
   it('leaves a controlled value alone when its cover is removed', () => {

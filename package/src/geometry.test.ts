@@ -53,8 +53,8 @@ describe('coverPose', () => {
   });
 
   it('keeps the rail in place with one cover', () => {
-    expect(railTransform(0, 1)).toContain('* 0%');
-    expect(railTransform(3, 7)).toContain('* 50%');
+    expect(railTransform(0, 1)).toContain('* 0)');
+    expect(railTransform(3, 7)).toContain('* 0.5)');
   });
 });
 

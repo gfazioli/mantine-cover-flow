@@ -41,11 +41,11 @@ export function coverPose(distance: number): CoverPose {
 /** Covers past this distance are not displayed. `side` is how many covers stand on each side. */
 export const isOffShelf = (distance: number, side: number) => Math.abs(distance) >= side + 1;
 
-/** Where the scrubber's rail is, which carries the thumb by its own width. */
+/** Where the scrubber's rail is: as wide as the track, it carries the thumb by what is left of it. */
 export const railTransform = (position: number, count: number) =>
-  `translateX(calc(var(--cf-dir) * ${round4(
-    count > 1 ? (clamp(position, 0, count - 1) / (count - 1)) * 100 : 0
-  )}%))`;
+  `translateX(calc(var(--cf-dir) * (100% - var(--cf-thumb)) * ${round4(
+    count > 1 ? clamp(position, 0, count - 1) / (count - 1) : 0
+  )}))`;
 
 const RUBBER = 0.55;
 
