@@ -2,7 +2,7 @@
 
 ## Project
 
-`@gfazioli/mantine-led` — This is the **GitHub template** used to bootstrap every Mantine Extensions component library. It contains a working LED component as a reference implementation. Every component repo in the ecosystem (the table in the workspace's `CLAUDE.md`) is cloned from this template and shares its structure, build pipeline, and tooling.
+`@gfazioli/mantine-cover-flow` — This is the **GitHub template** used to bootstrap every Mantine Extensions component library. It contains a working LED component as a reference implementation. Every component repo in the ecosystem (the table in the workspace's `CLAUDE.md`) is cloned from this template and shares its structure, build pipeline, and tooling.
 
 Changes to shared files here (Shell, Footer, scripts, configs) must be propagated manually to all component repos.
 

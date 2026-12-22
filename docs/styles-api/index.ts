@@ -1,5 +1,5 @@
-import { LedStylesApi } from './Led.styles-api';
+import { CoverFlowStylesApi } from './CoverFlow.styles-api';
 
 export const STYLES_API_DATA = {
-  Led: LedStylesApi,
+  CoverFlow: CoverFlowStylesApi,
 };
