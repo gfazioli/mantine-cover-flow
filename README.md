@@ -31,6 +31,12 @@ It requires **Mantine 9.x** and **React 19**.
 >
 > → [Demo and Documentation](https://gfazioli.github.io/mantine-cover-flow/) → [More Mantine Components](https://mantine-extensions.vercel.app/)
 
+## Video tutorial
+
+[![Add a cover flow to your page | Mantine Extensions Tutorial 12](https://i.ytimg.com/vi/_oMZQ_woOsI/maxresdefault.jpg)](https://www.youtube.com/watch?v=_oMZQ_woOsI)
+
+**Add a cover flow to your page** (2:03): install CoverFlow, fill the shelf from an array with one CoverFlow.Item each, name the cover at the center with CoverFlow.Label and run through them with CoverFlow.Scrubber, drag it, flick it, click it and use the arrow keys, read the choice with value and onChange, set the ratio for books, change the scene with angle, spacing and depth, and put a live component on the shelf, reflection included. More in the [Mantine Extensions Tutorials](https://www.youtube.com/playlist?list=PLdYqZHmBU1Bk) playlist.
+
 ## Features
 
 - 💿 **A select, not a slider**: `value`, `defaultValue`, `onChange`, disabled covers and a hidden input for forms
