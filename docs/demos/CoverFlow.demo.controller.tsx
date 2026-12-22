@@ -1,5 +1,6 @@
 import { CoverFlow, useCoverFlow } from '@gfazioli/mantine-cover-flow';
 import { Box, Button, Group } from '@mantine/core';
+import { clamp } from '@mantine/hooks';
 import { MantineDemo } from '@mantinex/demo';
 import { useEffect, useRef } from 'react';
 import { ALBUMS, coversFile } from './_covers';
@@ -7,6 +8,7 @@ import { ALBUMS, coversFile } from './_covers';
 const code = `
 import { CoverFlow, useCoverFlow } from '@gfazioli/mantine-cover-flow';
 import { Box, Button, Group } from '@mantine/core';
+import { clamp } from '@mantine/hooks';
 import { useEffect, useRef } from 'react';
 import { albums } from './albums';
 
@@ -33,7 +35,7 @@ function Demo() {
 
   useEffect(() => {
     const paint = (position: number) => {
-      const at = Math.min(Math.max(position, 0), colors.length - 1);
+      const at = clamp(position, 0, colors.length - 1);
       const from = colors[Math.floor(at)];
       const to = colors[Math.ceil(at)];
       // Written on the element: nothing renders while the shelf moves.
@@ -91,7 +93,7 @@ function Demo() {
 
   useEffect(() => {
     const paint = (position: number) => {
-      const at = Math.min(Math.max(position, 0), colors.length - 1);
+      const at = clamp(position, 0, colors.length - 1);
       const from = colors[Math.floor(at)];
       const to = colors[Math.ceil(at)];
       // Written on the element: nothing renders while the shelf moves.

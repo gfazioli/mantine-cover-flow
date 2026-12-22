@@ -306,10 +306,10 @@
 
   .root .item {
     filter: none !important;
-    -webkit-box-reflect: unset;
+    -webkit-box-reflect: unset !important;
 
     &::after {
-      content: none;
+      content: none !important;
     }
   }
 

@@ -37,7 +37,7 @@ export const CoverFlowLabel = factory<CoverFlowLabelFactory>((_props) => {
   );
   const ctx = useCoverFlowContext();
   const index = useSyncExternalStore(
-    ctx.engine.subscribeActive,
+    ctx.engine.subscribe,
     ctx.engine.getActiveIndex,
     () => ctx.start
   );

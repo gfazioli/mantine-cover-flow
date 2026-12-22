@@ -8,17 +8,13 @@ import {
   type StyleProp,
 } from '@mantine/core';
 import React from 'react';
+import type { CoverFlowBaseProps } from './CoverFlow';
 import { clamp } from './geometry';
 
-export interface CoverFlowDimensions {
-  itemWidth?: StyleProp<number | string>;
-  ratio?: StyleProp<number>;
-  angle?: StyleProp<number>;
-  spacing?: StyleProp<number>;
-  depth?: StyleProp<number>;
-  centerScale?: StyleProp<number>;
-  visibleItems?: StyleProp<number>;
-}
+type CoverFlowDimensions = Pick<
+  CoverFlowBaseProps,
+  'itemWidth' | 'ratio' | 'angle' | 'spacing' | 'depth' | 'centerScale' | 'visibleItems'
+>;
 
 const VARIABLES: Record<keyof CoverFlowDimensions, [string, (value: any) => string]> = {
   itemWidth: ['--cf-item-width', (value) => (typeof value === 'number' ? `${value}px` : value)],
@@ -31,7 +27,7 @@ const VARIABLES: Record<keyof CoverFlowDimensions, [string, (value: any) => stri
   visibleItems: ['--cf-visible', String],
 };
 
-export const DIMENSIONS = keys(VARIABLES);
+const DIMENSIONS = keys(VARIABLES);
 
 interface CoverFlowMediaVariablesProps extends CoverFlowDimensions {
   selector: string;

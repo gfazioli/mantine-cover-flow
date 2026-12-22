@@ -14,17 +14,8 @@ import {
   type StyleProp,
   type StylesApiProps,
 } from '@mantine/core';
-import { useIsomorphicEffect } from '@mantine/hooks';
-import React, {
-  Children,
-  Fragment,
-  isValidElement,
-  useId,
-  useMemo,
-  useReducer,
-  useRef,
-  useState,
-} from 'react';
+import { useForceUpdate, useIsomorphicEffect } from '@mantine/hooks';
+import React, { Children, Fragment, isValidElement, useId, useMemo, useRef, useState } from 'react';
 import { CoverFlowIndexContext, CoverFlowProvider } from './CoverFlow.context';
 import { CoverFlowItem, type CoverFlowItemStylesNames } from './CoverFlowItem';
 import { CoverFlowLabel, type CoverFlowLabelStylesNames } from './CoverFlowLabel';
@@ -32,6 +23,8 @@ import { CoverFlowMediaVariables, getLargestValue } from './CoverFlowMediaVariab
 import { CoverFlowScrubber, type CoverFlowScrubberStylesNames } from './CoverFlowScrubber';
 import {
   CoverFlowEngine,
+  indexOfValue,
+  nearestEnabled,
   type CoverFlowController,
   type CoverFlowEntry,
   type CoverFlowValue,
@@ -227,11 +220,11 @@ function readChildren(children: React.ReactNode) {
   return { entries, covers, rest };
 }
 
-const firstEnabled = (entries: CoverFlowEntry[]) =>
-  entries.find((entry) => !entry.disabled)?.value ?? null;
-
-const has = (entries: CoverFlowEntry[], value: CoverFlowValue | null) =>
-  entries.some((entry) => entry.value === value);
+/** The value to choose when the cover at `index` cannot be; null when every cover is disabled. */
+function valueNear(entries: CoverFlowEntry[], index: number) {
+  const entry = entries[nearestEnabled(entries, index)];
+  return entry && !entry.disabled ? entry.value : null;
+}
 
 export const CoverFlow = factory<CoverFlowFactory>((_props) => {
   const props = useProps('CoverFlow', defaultProps, _props);
@@ -297,17 +290,17 @@ export const CoverFlow = factory<CoverFlowFactory>((_props) => {
   const controlled = value !== undefined;
   // `undefined` until there is a cover to choose: covers may come after the first render.
   const [chosen, setChosen] = useState<CoverFlowValue | null | undefined>(() => {
-    const known = defaultValue === null || !entries.length || has(entries, defaultValue ?? null);
-    return known ? defaultValue : (firstEnabled(entries) ?? undefined);
+    const known =
+      defaultValue === null || !entries.length || indexOfValue(entries, defaultValue ?? null) >= 0;
+    return known ? defaultValue : (valueNear(entries, 0) ?? undefined);
   });
   const current = controlled ? value : (chosen ?? null);
+  const chosenIndex = indexOfValue(entries, current);
 
   const [own] = useState(() => new CoverFlowEngine());
   const engine = (controller as CoverFlowEngine | undefined) ?? own;
   const start = useMemo(() => {
-    const index = entries.findIndex((entry) => entry.value === current);
-    const enabled = entries.findIndex((entry) => !entry.disabled);
-    const first = index >= 0 ? index : Math.max(0, enabled);
+    const first = chosenIndex >= 0 ? chosenIndex : nearestEnabled(entries, 0);
     engine.prepare(entries, first);
     return first;
     // The first render of this engine only: later the engine keeps its own position.
@@ -317,7 +310,7 @@ export const CoverFlow = factory<CoverFlowFactory>((_props) => {
   const stage = useRef<HTMLDivElement>(null);
   const known = useRef<CoverFlowEntry[]>([]);
   // A report renders once more, so an owner that kept its value gets the shelf back.
-  const [, answer] = useReducer((count: number) => count + 1, 0);
+  const answer = useForceUpdate();
 
   useIsomorphicEffect(() => {
     const element = stage.current!;
@@ -331,38 +324,32 @@ export const CoverFlow = factory<CoverFlowFactory>((_props) => {
     known.current = entries;
     let next = current;
 
-    if (!controlled && entries.length && chosen !== null && !has(entries, chosen ?? null)) {
-      const index = previous.findIndex((entry) => entry.value === chosen);
-      engine.sync(options(), entries, null);
-      const replacement = entries[index < 0 ? engine.nearest(0) : engine.nearest(index)];
-      next = replacement.disabled ? null : replacement.value;
+    if (!controlled && entries.length && chosen !== null && chosenIndex < 0) {
+      const index = indexOfValue(previous, chosen ?? null);
+      next = valueNear(entries, index);
       setChosen(next ?? undefined);
       if (index >= 0 && next !== null) {
         // The chosen cover is gone: a form must not send it.
         onChange?.(next);
       }
     }
-    engine.sync(options(), entries, next);
 
-    function options() {
-      return {
-        side,
-        momentum,
-        disabled,
-        withWheel,
-        onCommit: (committed: CoverFlowValue) => {
-          if (!controlled) {
-            setChosen(committed);
-          }
-          answer();
-          onChange?.(committed);
-        },
-        onActive: (active: CoverFlowValue) => onActiveChange?.(active),
-      };
-    }
+    const options = {
+      side,
+      momentum,
+      disabled,
+      withWheel,
+      onCommit: (committed: CoverFlowValue) => {
+        if (!controlled) {
+          setChosen(committed);
+        }
+        answer();
+        onChange?.(committed);
+      },
+      onActive: (active: CoverFlowValue) => onActiveChange?.(active),
+    };
+    engine.sync(options, entries, next);
   });
-
-  const chosenIndex = entries.findIndex((entry) => entry.value === current);
 
   return (
     <CoverFlowProvider value={{ getStyles, engine, entries, value: current, id, start, side }}>
