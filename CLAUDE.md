@@ -2,9 +2,7 @@
 
 ## Project
 
-`@gfazioli/mantine-cover-flow` — This is the **GitHub template** used to bootstrap every Mantine Extensions component library. It contains a working LED component as a reference implementation. Every component repo in the ecosystem (the table in the workspace's `CLAUDE.md`) is cloned from this template and shares its structure, build pipeline, and tooling.
-
-Changes to shared files here (Shell, Footer, scripts, configs) must be propagated manually to all component repos.
+`@gfazioli/mantine-cover-flow`: `CoverFlow`, a shelf of covers in 3D that is a select. Built from the `mantine-base-component` template, whose structure, build and tooling it shares.
 
 ## Commands
 
@@ -35,13 +33,11 @@ Yarn workspaces monorepo with two workspaces: `package/` (npm package) and `docs
 
 ### Package Source (`package/src/`)
 
-The LED component is the canonical reference implementation:
-
-- `Led.tsx` — Main component using `polymorphicFactory()` with Mantine's Styles API
-- `Led.module.css` — CSS module with custom properties and data-attribute selectors
-- `Led.test.tsx` — Jest tests using `@mantine-tests/core` render helper
-- `Led.story.tsx` — Storybook stories
-- `index.ts` — Public exports (component + types)
+- `geometry.ts`: pure functions. `coverPose(distance)` is the pose of a cover as CSS strings that hold only numbers; every size stays in CSS variables, so the server, a resize and RTL need no JavaScript.
+- `engine.ts`: `CoverFlowEngine`, position, motion and input. It knows nothing of React, so that a plain React twin can share it (mantine-extensions#105). Its public type is `CoverFlowController`.
+- `CoverFlow.tsx`: reads the children, holds the value and calls `engine.sync` after every render. `CoverFlowItem`, `CoverFlowLabel` and `CoverFlowScrubber` are its parts.
+- `CoverFlowMediaVariables.tsx`: the responsive props, as media queries.
+- `use-cover-flow.ts`: the controller.
 
 ### Build Pipeline
 
@@ -58,39 +54,23 @@ Rollup bundles to dual ESM (`dist/esm/`) and CJS (`dist/cjs/`) with `'use client
 
 The `next.config.mjs` dynamically sets `basePath` from the repository field in `package/package.json`.
 
-## Component Details
+## Traps
 
-### Component Authoring Pattern
-
-Every component follows Mantine's Styles API pattern. Use the LED component (`package/src/Led.tsx`) as the canonical reference:
-
-1. **Factory type** — Define a `PolymorphicFactory` type specifying props, default element, stylesNames, variants, and CSS variables.
-2. **Props interface** — Extend `BoxProps` + your base props + `StylesApiProps<YourFactory>`.
-3. **Default props** — Declare a `defaultProps` partial object.
-4. **CSS Variables resolver** — Use `createVarsResolver<YourFactory>()` to map props to CSS custom properties.
-5. **Component body** — Use `polymorphicFactory()` with `useProps()` and `useStyles()` hooks. Render via Mantine's `Box` with `getStyles('partName')` and `mod` for data attributes.
-6. **Attach classes** — Set `Component.classes = classes` and `Component.displayName`.
-
-### CSS Modules (`Component.module.css`)
-
-- Use CSS custom properties (`--component-*`) for all dynamic values
-- Define sizes via `--component-size-{xs,sm,md,lg,xl}`
-- Use `[data-attribute]` selectors for state/variant styling
-- Animations go in `@keyframes` within the module
-
-### Exports pattern (`package/src/index.ts`)
-
-Export the component and its public types (base props, CSS variables type, factory type). Do not export internal types.
+- React must not fight the engine: a cover's pose, `data-off` and `data-active` are computed once at mount and never changed by a render.
+- `onChange` fires at once for a key, a click and the controller, on landing for a gesture. Each report renders the root once more (`answer`), and that render is how the engine learns that a controlled value was refused.
+- The camera (`perspective-origin`) is on the floor line. At any other height the covers leave that line and the one mask no longer fades all the reflections.
+- `-webkit-box-reflect` goes on `.item`, never on `.cover`: WebKit draws no reflection on an element with `overflow: hidden`, and `@supports` does not tell.
+- `overflow`, `mask` or `filter` on `.stage` would cut the focus ring, which is why it is there and not in `.scene`.
+- The responsive variables are never also inline: an inline value beats the media queries.
+- At rest nothing runs: a test counts the pending timers and frames.
 
 ## Testing
 
-Jest with `jsdom` environment, `esbuild-jest` transform, CSS mocked via `identity-obj-proxy`. Component tests use `@mantine-tests/core` render helper (not directly `@testing-library/react`).
-
-Standard test coverage: renders without crashing, forwards ref, data attributes for props/variants/states.
+Jest with `jsdom`, `esbuild-jest`, CSS mocked via `identity-obj-proxy`. `CoverFlow.test.tsx` drives the shelf with fake timers: the time between two pointer moves is what makes a flick. A render caused by a timer reaches React only when its `act()` ends, so a refused value needs a second `settle()`.
 
 ## Ecosystem
 
-This repo is the **template** for the Mantine Extensions ecosystem. See the workspace (the parent directory) for:
+This repo is part of the Mantine Extensions ecosystem. See the workspace (the parent directory) for:
 - Development checklist and cross-cutting patterns (compound components, responsive CSS, GitHub sync): the workspace's `.claude/rules/component-development.md`, which loads with this repo's files
 - Update packages workflow: the workspace's `fleet-maintenance` skill
 - Release process: the workspace's `/release` command

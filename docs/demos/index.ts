@@ -1,2 +1,12 @@
+export { books } from './CoverFlow.demo.books';
+export { callbacks } from './CoverFlow.demo.callbacks';
 export { configurator } from './CoverFlow.demo.configurator';
+export { controlled } from './CoverFlow.demo.controlled';
+export { controller } from './CoverFlow.demo.controller';
+export { disabled } from './CoverFlow.demo.disabled';
+export { form } from './CoverFlow.demo.form';
 export { hero } from './CoverFlow.demo.hero';
+export { live } from './CoverFlow.demo.live';
+export { responsive } from './CoverFlow.demo.responsive';
+export { slides } from './CoverFlow.demo.slides';
+export { stylesApi } from './CoverFlow.demo.stylesApi';

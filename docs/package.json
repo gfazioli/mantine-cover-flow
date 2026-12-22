@@ -10,6 +10,9 @@
   },
   "dependencies": {
     "@gfazioli/mantine-cover-flow": "workspace:*",
+    "@gfazioli/mantine-led": "^4.0.25",
+    "@gfazioli/mantine-qr-code": "^2.3.0",
+    "@gfazioli/mantine-spinner": "^4.1.23",
     "@mantine/code-highlight": "9.9.0",
     "@mantine/core": "9.9.0",
     "@mantine/hooks": "9.9.0",

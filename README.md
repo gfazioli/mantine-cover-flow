@@ -1,6 +1,6 @@
-# Mantine Led Component
+# Mantine Cover Flow
 
-<img alt="Mantine Led" src="https://github.com/gfazioli/mantine-cover-flow/blob/master/logo.jpeg" />
+<img alt="Mantine Cover Flow" src="https://mantine-extensions.vercel.app/images/mantine-cover-flow.jpeg" />
 
 <div align="center">
 
@@ -18,24 +18,27 @@
 ## Overview
 
 This component is created on top of the [Mantine](https://mantine.dev/) library.
+It requires **Mantine 9.x** and **React 19**.
 
-The [Mantine Led](https://gfazioli.github.io/mantine-cover-flow/) component is a highly customizable LED indicator for React applications built with Mantine. It provides visual feedback for status indicators, notifications, and interactive elements with support for various colors, sizes, animations, and states.
-
-## Features
-
-- 🎨 **Theme Integration**: Full Mantine theme support with all theme colors
-- 📐 **Flexible Sizing**: Supports all Mantine sizes plus custom values
-- ✨ **Rich Animations**: Multiple animation types (pulse, flash, breathe, blink, glow)
-- 🎭 **Visual Variants**: Flat and 3D rendering styles
-- 🏷️ **Label Support**: Optional labels with configurable positioning
-- 🎛️ **Controlled State**: Full control over the LED on/off state
-- ♿ **Accessibility**: Follows WAI-ARIA best practices
-- 🎨 **Styles API**: Extensive styling customization support
-- 📦 **TypeScript**: Full type safety out of the box
+[Mantine Cover Flow](https://gfazioli.github.io/mantine-cover-flow/) is a shelf of covers in 3D to choose from by sight: albums, books, templates, themes. Drag it and let it go, swipe on a trackpad, press a cover or use the arrow keys: it slows down, lands exactly on a cover and mirrors them all on the floor. It is a select, with `value`, `onChange` and a hidden input for forms.
 
 > [!note]
 >
 > → [Demo and Documentation](https://gfazioli.github.io/mantine-cover-flow/) → [Youtube Video](https://www.youtube.com/playlist?list=PL85tTROKkZrWyqCcmNCdWajpx05-cTal4) → [More Mantine Components](https://mantine-extensions.vercel.app/)
+
+## Features
+
+- 💿 **A select, not a slider**: `value`, `defaultValue`, `onChange`, disabled covers and a hidden input for forms
+- 🌀 **One motion for everything**: a flick, a key and a click move on the same spring, the same at any frame rate; it can be caught in flight and lands exactly on a cover
+- 🪞 **Live reflections**: the mirror paints the cover itself, with no second copy in the page
+- 📐 **Any shape, any width**: `ratio` for books and slides, and distances in cover widths, so the shelf follows its container without retuning
+- 🎛️ **Your look**: `angle`, `spacing`, `depth`, `centerScale`, `visibleItems`, `shade`, `radius` and `fadeEdges`, most of them responsive, as CSS media queries with no re-render
+- 🏷️ **Label and scrubber**: `CoverFlow.Label` names the cover at the centre, `CoverFlow.Scrubber` crosses the shelf in one move
+- 🎮 **A controller**: `useCoverFlow` with `next`, `previous`, `scrollTo` and the position as a continuous number, read without a render
+- ♿ **Accessible**: a listbox with one tab stop, arrows, Page Up and Down, Home and End, right-to-left pages, forced colors
+- 🐢 **Reduced motion**: a short fade instead of the swing
+- 💤 **Nothing at rest**: no animation frame and no timer when the shelf is still
+- 🎨 **Styles API** and **TypeScript** support, like every Mantine component
 
 ## Installation
 
@@ -57,10 +60,29 @@ import '@gfazioli/mantine-cover-flow/styles.css';
 ## Usage
 
 ```tsx
-import { Led } from '@gfazioli/mantine-cover-flow';
+import { useState } from 'react';
+import { CoverFlow } from '@gfazioli/mantine-cover-flow';
+
+const albums = [
+  { value: 'blue-hour', label: 'Blue Hour', artist: 'Nova Kline', src: '/covers/blue-hour.jpg' },
+  { value: 'aurora', label: 'Aurora', artist: 'Scene', src: '/covers/aurora.jpg' },
+  { value: 'night-bus', label: 'Night Bus', artist: 'Line 9', src: '/covers/night-bus.jpg' },
+];
 
 function Demo() {
-  return  <Led />;
+  const [album, setAlbum] = useState<string | number>('aurora');
+
+  return (
+    <CoverFlow value={album} onChange={setAlbum} ariaLabel="Albums">
+      {albums.map(({ value, label, artist, src }) => (
+        <CoverFlow.Item key={value} value={value} label={label} description={artist}>
+          <img src={src} alt="" />
+        </CoverFlow.Item>
+      ))}
+      <CoverFlow.Label />
+      <CoverFlow.Scrubber />
+    </CoverFlow>
+  );
 }
 ```
 
