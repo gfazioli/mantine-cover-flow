@@ -1,6 +1,6 @@
 {
   "name": "@gfazioli/mantine-cover-flow",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A shelf of covers in 3D to choose from by sight: drag it, flick it or use the arrow keys, and it slows down, snaps to a cover and mirrors them all on the floor.",
   "homepage": "https://gfazioli.github.io/mantine-cover-flow/",
   "packageManager": "yarn@4.0.1",
