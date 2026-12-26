@@ -1,0 +1,904 @@
+# @gfazioli/mantine-cover-flow
+
+> A shelf of covers in 3D to choose from by sight: drag it, flick it or use the arrow keys, and it slows down, snaps to a cover and mirrors them all on the floor.
+
+- Version: 1.0.1
+- Install: `npm install @gfazioli/mantine-cover-flow`
+- Import: `import { CoverFlow } from '@gfazioli/mantine-cover-flow';`
+- Styles, required once at the root of the application, after `@mantine/core/styles.css`: `import '@gfazioli/mantine-cover-flow/styles.css';`
+- Requires: @mantine/core >=9.0.0, @mantine/hooks >=9.0.0, react ^18.x || ^19.x, react-dom ^18.x || ^19.x
+- Documentation: https://gfazioli.github.io/mantine-cover-flow/
+- Source: https://github.com/gfazioli/mantine-cover-flow
+
+## Installation
+
+```bash
+npm install @gfazioli/mantine-cover-flow
+```
+
+After installation import package styles at the root of your application:
+
+```tsx
+import '@gfazioli/mantine-cover-flow/styles.css';
+```
+
+You can import styles within a layer `@layer mantine-cover-flow` by importing `@gfazioli/mantine-cover-flow/styles.layer.css` file.
+
+```tsx
+import '@gfazioli/mantine-cover-flow/styles.layer.css';
+```
+
+## Comparison with Mantine Carousel
+
+Mantine has a [Carousel](https://mantine.dev/x/carousel/) built on Embla, for slides that people read one after the other. `CoverFlow` is a select: people look at many covers at once and choose one by sight. Use Carousel for content, and `CoverFlow` for a choice among things recognised by their cover, such as albums, books, templates and themes.
+
+| Capability | CoverFlow | Carousel |
+| --- | --- | --- |
+| **A value to choose**: value, defaultValue, onChange and a hidden input for forms. Carousel reports the index of the slide on screen with onSlideChange | Yes | No |
+| **Covers turned in 3D**: angle, spacing, depth and centerScale, with live reflections on the floor. Carousel lays its slides flat | Yes | No |
+| **Drag with momentum and snap**: CoverFlow: a flick is thrown past several covers and lands exactly on one. Carousel: the same with Embla's dragFree and containScroll options | Yes | Yes |
+| **Listbox for screen readers**: One tab stop, arrows, Page Up and Down, Home and End. Carousel moves with the left and right arrows | Yes | No |
+| **Disabled items**: They can be seen, and the shelf never rests on them | Yes | No |
+| **Position without a render**: CoverFlow: useCoverFlow with getPosition and subscribe. Carousel: scrollProgress and the scroll event of the Embla API | Yes | Yes |
+| **Responsive sizes**: CoverFlow follows its container, and takes breakpoint objects on top. Carousel: slideSize and slideGap, by viewport or by container | Yes | Yes |
+| **Slides as wide as the page**: CoverFlow keeps a cover within 52% of its container | No | Yes |
+| **Vertical orientation** | No | Yes |
+| **Endless loop**: Embla's loop option: a shelf has two ends | No | Yes |
+| **Autoplay and other plugins**: Embla plugins | No | Yes |
+| **Built-in previous and next buttons**: CoverFlow: CoverFlow.Label and CoverFlow.Scrubber, and the controller for buttons of your own | No | Yes |
+
+## Usage
+
+Drag the shelf and let it go, swipe sideways on a trackpad, press a cover, or focus it and use the arrow keys. A flick is thrown past several covers, slows down and lands exactly on one.
+
+`Demo.tsx`:
+
+```tsx
+import { CoverFlow } from '@gfazioli/mantine-cover-flow';
+import { albums } from './albums';
+
+function Demo() {
+  return (
+    <CoverFlow defaultValue="three-orbits" ariaLabel="Albums">
+      {albums.map((album) => (
+        <CoverFlow.Item
+          key={album.value}
+          value={album.value}
+          label={album.label}
+          description={album.description}
+        >
+          <img src={album.src} alt="" />
+        </CoverFlow.Item>
+      ))}
+      <CoverFlow.Label />
+      <CoverFlow.Scrubber />
+    </CoverFlow>
+  );
+}
+```
+
+`albums.ts`:
+
+```tsx
+export const albums = [
+  { value: 'blue-hour', label: 'Blue Hour', description: 'Nova Kline', src: '/covers/blue-hour.svg' },
+  { value: 'amber-lamp', label: 'Amber Lamp', description: 'The Showroom', src: '/covers/amber-lamp.svg' },
+  { value: 'page-curl', label: 'Page Curl', description: 'Folio', src: '/covers/page-curl.svg' },
+  { value: 'deep-stack', label: 'Deep Stack', description: 'Depth', src: '/covers/deep-stack.svg' },
+  { value: 'fisheye', label: 'Fisheye', description: 'Lens', src: '/covers/fisheye.svg' },
+  { value: 'wheel', label: 'Wheel', description: 'Momentum', src: '/covers/wheel.svg' },
+  { value: 'three-orbits', label: 'Three Orbits', description: 'Close to Home', src: '/covers/three-orbits.svg' },
+  { value: 'meditation', label: 'Meditation', description: 'Software Failure', src: '/covers/meditation.svg' },
+  { value: 'aurora', label: 'Aurora', description: 'Scene', src: '/covers/aurora.svg' },
+  { value: 'endless-tape', label: 'Endless Tape', description: 'Marquee', src: '/covers/endless-tape.svg' },
+  { value: 'mirror-lake', label: 'Mirror Lake', description: 'Reflection', src: '/covers/mirror-lake.svg' },
+  { value: 'paper-moon', label: 'Paper Moon', description: 'Cut & Fold', src: '/covers/paper-moon.svg' },
+  { value: 'night-bus', label: 'Night Bus', description: 'Line 9', src: '/covers/night-bus.svg' },
+];
+```
+
+Every child with a `value` is a cover: a `CoverFlow.Item`, or a component of yours that renders one and is given its `value` and `label`. Any other child, such as `CoverFlow.Label` and `CoverFlow.Scrubber`, goes under the shelf, in order.
+
+`label` is required, since a cover is often a bare image: it is what a screen reader says and what `CoverFlow.Label` shows. The images themselves take `alt=""`, or the name would be read twice.
+
+## Video tutorial
+
+[Add a cover flow to your page](https://www.youtube.com/watch?v=_oMZQ_woOsI): Install CoverFlow, fill the shelf from an array with one CoverFlow.Item each, name the cover at the center with CoverFlow.Label and run through them with CoverFlow.Scrubber, drag it, flick it, click it and use the arrow keys, read the choice with value and onChange, set the ratio for books, change the scene with angle, spacing and depth, and put a live component on the shelf, reflection included.
+
+## Look
+
+Every distance is a share of the cover's width, so one set of values holds for any size and any shape.
+
+`Demo.tsx`:
+
+```tsx
+import { CoverFlow } from '@gfazioli/mantine-cover-flow';
+import { albums } from './albums';
+
+function Demo() {
+  return (
+    <CoverFlow defaultValue="fisheye">
+      {albums.map((album) => (
+        <CoverFlow.Item key={album.value} value={album.value} label={album.label}>
+          <img src={album.src} alt="" />
+        </CoverFlow.Item>
+      ))}
+    </CoverFlow>
+  );
+}
+```
+
+`albums.ts`:
+
+```tsx
+export const albums = [
+  { value: 'blue-hour', label: 'Blue Hour', description: 'Nova Kline', src: '/covers/blue-hour.svg' },
+  { value: 'amber-lamp', label: 'Amber Lamp', description: 'The Showroom', src: '/covers/amber-lamp.svg' },
+  { value: 'page-curl', label: 'Page Curl', description: 'Folio', src: '/covers/page-curl.svg' },
+  { value: 'deep-stack', label: 'Deep Stack', description: 'Depth', src: '/covers/deep-stack.svg' },
+  { value: 'fisheye', label: 'Fisheye', description: 'Lens', src: '/covers/fisheye.svg' },
+  { value: 'wheel', label: 'Wheel', description: 'Momentum', src: '/covers/wheel.svg' },
+  { value: 'three-orbits', label: 'Three Orbits', description: 'Close to Home', src: '/covers/three-orbits.svg' },
+  { value: 'meditation', label: 'Meditation', description: 'Software Failure', src: '/covers/meditation.svg' },
+  { value: 'aurora', label: 'Aurora', description: 'Scene', src: '/covers/aurora.svg' },
+  { value: 'endless-tape', label: 'Endless Tape', description: 'Marquee', src: '/covers/endless-tape.svg' },
+  { value: 'mirror-lake', label: 'Mirror Lake', description: 'Reflection', src: '/covers/mirror-lake.svg' },
+  { value: 'paper-moon', label: 'Paper Moon', description: 'Cut & Fold', src: '/covers/paper-moon.svg' },
+  { value: 'night-bus', label: 'Night Bus', description: 'Line 9', src: '/covers/night-bus.svg' },
+];
+```
+
+## Shape
+
+`ratio` is the width of a cover divided by its height, as in Mantine's `AspectRatio`: `2 / 3` for a book, `16 / 9` for a slide. Nothing else has to change.
+
+`Demo.tsx`:
+
+```tsx
+import { CoverFlow } from '@gfazioli/mantine-cover-flow';
+import { books } from './books';
+
+function Demo() {
+  return (
+    <CoverFlow ratio={2 / 3} itemWidth={180} defaultValue="letters-home" ariaLabel="Books">
+      {books.map((book) => (
+        <CoverFlow.Item
+          key={book.value}
+          value={book.value}
+          label={book.label}
+          description={book.description}
+        >
+          <img src={book.src} alt="" />
+        </CoverFlow.Item>
+      ))}
+      <CoverFlow.Label />
+    </CoverFlow>
+  );
+}
+```
+
+`books.ts`:
+
+```tsx
+export const books = [
+  { value: 'small-tides', label: 'Small Tides', description: 'Ida Moor', src: '/covers/small-tides.svg' },
+  { value: 'the-red-margin', label: 'The Red Margin', description: 'J. Farrow', src: '/covers/the-red-margin.svg' },
+  { value: 'field-notes', label: 'Field Notes', description: 'Lena Osk', src: '/covers/field-notes.svg' },
+  { value: 'noon', label: 'Noon', description: 'T. Marlow', src: '/covers/noon.svg' },
+  { value: 'letters-home', label: 'Letters Home', description: 'R. Quill', src: '/covers/letters-home.svg' },
+  { value: 'dark-matter', label: 'Dark Matter', description: 'Ana Voss', src: '/covers/dark-matter.svg' },
+  { value: 'violet-hour', label: 'Violet Hour', description: 'Cy Laurent', src: '/covers/violet-hour.svg' },
+  { value: 'eleven-doors', label: 'Eleven Doors', description: 'M. Adler', src: '/covers/eleven-doors.svg' },
+  { value: 'quiet-rooms', label: 'Quiet Rooms', description: 'Nils Berg', src: '/covers/quiet-rooms.svg' },
+];
+```
+
+## Size
+
+`itemWidth` is the largest width of a cover, and a cover is never wider than 52% of the shelf. The shelf follows its container and not the window, so it fits a sidebar or a phone as it is. Move the slider to resize it:
+
+`Demo.tsx`:
+
+```tsx
+import { CoverFlow } from '@gfazioli/mantine-cover-flow';
+import { Box, Slider, Stack } from '@mantine/core';
+import { useState } from 'react';
+import { slides } from './slides';
+
+function Demo() {
+  const [width, setWidth] = useState(560);
+
+  return (
+    <Stack>
+      <Box w={width} maw="100%" mx="auto">
+        <CoverFlow ratio={16 / 9} itemWidth={320} defaultValue="slide-5" ariaLabel="Slides">
+          {slides.map((slide) => (
+            <CoverFlow.Item
+              key={slide.value}
+              value={slide.value}
+              label={slide.label}
+              description={slide.description}
+            >
+              <img src={slide.src} alt="" />
+            </CoverFlow.Item>
+          ))}
+          <CoverFlow.Label />
+        </CoverFlow>
+      </Box>
+      <Slider
+        value={width}
+        onChange={setWidth}
+        min={280}
+        max={720}
+        label={(value) => `${value}px`}
+        thumbLabel="Width of the container"
+      />
+    </Stack>
+  );
+}
+```
+
+`slides.ts`:
+
+```tsx
+export const slides = [
+  { value: 'slide-1', label: 'Kick-off', description: 'Slide 1', src: '/covers/slide-1.svg' },
+  { value: 'slide-2', label: 'Growth', description: 'Slide 2', src: '/covers/slide-2.svg' },
+  { value: 'slide-3', label: 'Two columns', description: 'Slide 3', src: '/covers/slide-3.svg' },
+  { value: 'slide-4', label: 'Three cards', description: 'Slide 4', src: '/covers/slide-4.svg' },
+  { value: 'slide-5', label: 'Share', description: 'Slide 5', src: '/covers/slide-5.svg' },
+  { value: 'slide-6', label: 'Trend', description: 'Slide 6', src: '/covers/slide-6.svg' },
+  { value: 'slide-7', label: 'One idea', description: 'Slide 7', src: '/covers/slide-7.svg' },
+  { value: 'slide-8', label: 'Table', description: 'Slide 8', src: '/covers/slide-8.svg' },
+  { value: 'slide-9', label: 'Thank you', description: 'Slide 9', src: '/covers/slide-9.svg' },
+];
+```
+
+`itemWidth`, `ratio`, `angle`, `spacing`, `depth`, `centerScale` and `visibleItems` also take an object with breakpoints. It is written as CSS media queries, with no render when the window is resized:
+
+`Demo.tsx`:
+
+```tsx
+import { CoverFlow } from '@gfazioli/mantine-cover-flow';
+import { albums } from './albums';
+
+function Demo() {
+  return (
+    <CoverFlow
+      defaultValue="fisheye"
+      itemWidth={{ base: 160, md: 220 }}
+      angle={{ base: 50, md: 64 }}
+      visibleItems={{ base: 3, md: 9 }}
+    >
+      {albums.map((album) => (
+        <CoverFlow.Item key={album.value} value={album.value} label={album.label}>
+          <img src={album.src} alt="" />
+        </CoverFlow.Item>
+      ))}
+      <CoverFlow.Label />
+    </CoverFlow>
+  );
+}
+```
+
+`albums.ts`:
+
+```tsx
+export const albums = [
+  { value: 'blue-hour', label: 'Blue Hour', description: 'Nova Kline', src: '/covers/blue-hour.svg' },
+  { value: 'amber-lamp', label: 'Amber Lamp', description: 'The Showroom', src: '/covers/amber-lamp.svg' },
+  { value: 'page-curl', label: 'Page Curl', description: 'Folio', src: '/covers/page-curl.svg' },
+  { value: 'deep-stack', label: 'Deep Stack', description: 'Depth', src: '/covers/deep-stack.svg' },
+  { value: 'fisheye', label: 'Fisheye', description: 'Lens', src: '/covers/fisheye.svg' },
+  { value: 'wheel', label: 'Wheel', description: 'Momentum', src: '/covers/wheel.svg' },
+  { value: 'three-orbits', label: 'Three Orbits', description: 'Close to Home', src: '/covers/three-orbits.svg' },
+  { value: 'meditation', label: 'Meditation', description: 'Software Failure', src: '/covers/meditation.svg' },
+  { value: 'aurora', label: 'Aurora', description: 'Scene', src: '/covers/aurora.svg' },
+  { value: 'endless-tape', label: 'Endless Tape', description: 'Marquee', src: '/covers/endless-tape.svg' },
+  { value: 'mirror-lake', label: 'Mirror Lake', description: 'Reflection', src: '/covers/mirror-lake.svg' },
+  { value: 'paper-moon', label: 'Paper Moon', description: 'Cut & Fold', src: '/covers/paper-moon.svg' },
+  { value: 'night-bus', label: 'Night Bus', description: 'Line 9', src: '/covers/night-bus.svg' },
+];
+```
+
+## Controlled
+
+`CoverFlow` is a select: `value`, `defaultValue` and `onChange` work as in any Mantine input. When the parent does not accept the new value, the shelf turns back to the old one.
+
+`Demo.tsx`:
+
+```tsx
+import { CoverFlow } from '@gfazioli/mantine-cover-flow';
+import { Badge, Button, Card, Group, Progress, Stack, Text } from '@mantine/core';
+import { useState } from 'react';
+import { Miniature, type MiniatureProps } from './Miniature';
+
+const themes = [
+  { color: 'blue', label: 'Harbour', layout: 'dashboard' },
+  { color: 'teal', label: 'Meadow', layout: 'mail' },
+  { color: 'grape', label: 'Orchid', layout: 'chat' },
+  { color: 'orange', label: 'Market', layout: 'shop' },
+  { color: 'pink', label: 'Blossom', layout: 'calendar' },
+] satisfies (MiniatureProps & { label: string })[];
+
+function Demo() {
+  const [color, setColor] = useState<string | number>('grape');
+
+  return (
+    <Stack align="center">
+      <CoverFlow value={color} onChange={setColor} itemWidth={190} radius="md" ariaLabel="Theme">
+        {themes.map((theme) => (
+          <CoverFlow.Item key={theme.color} value={theme.color} label={theme.label}>
+            <Miniature color={theme.color} layout={theme.layout} />
+          </CoverFlow.Item>
+        ))}
+        <CoverFlow.Label />
+      </CoverFlow>
+      <Card withBorder w="100%" maw={340}>
+        <Group justify="space-between">
+          <Text fw={600}>Your workspace</Text>
+          <Badge color={color as string}>{color}</Badge>
+        </Group>
+        <Progress value={64} color={color as string} my="md" />
+        <Button color={color as string}>Apply</Button>
+      </Card>
+    </Stack>
+  );
+}
+```
+
+`Miniature.tsx`:
+
+```tsx
+import { useMantineTheme } from '@mantine/core';
+
+const layouts = {
+  dashboard: (fill: string) => (
+    <>
+      <rect x="16" y="20" width="52" height="44" rx="6" fill={fill} />
+      <rect x="74" y="20" width="52" height="44" rx="6" fill={fill} opacity="0.55" />
+      <rect x="132" y="20" width="52" height="44" rx="6" fill={fill} opacity="0.3" />
+      <path d="M16 168V140L50 118 84 132 118 92 152 104 184 76V168Z" fill={fill} opacity="0.7" />
+    </>
+  ),
+  mail: (fill: string) => (
+    <>
+      <rect width="56" height="200" fill={fill} />
+      {[0, 1, 2, 3].map((row) => (
+        <g key={row} opacity={row ? 0.35 : 1}>
+          <circle cx="80" cy={36 + row * 42} r="11" fill={fill} />
+          <rect x="100" y={26 + row * 42} width="80" height="7" rx="3.5" fill={fill} />
+          <rect
+            x="100"
+            y={39 + row * 42}
+            width="56"
+            height="7"
+            rx="3.5"
+            fill={fill}
+            opacity="0.5"
+          />
+        </g>
+      ))}
+    </>
+  ),
+  chat: (fill: string) => (
+    <>
+      <rect x="16" y="24" width="112" height="34" rx="17" fill="#8883" />
+      <rect x="64" y="70" width="120" height="50" rx="17" fill={fill} />
+      <rect x="16" y="132" width="84" height="34" rx="17" fill="#8883" />
+    </>
+  ),
+  shop: (fill: string) => (
+    <>
+      {[0, 1, 2, 3].map((n) => (
+        <rect
+          key={n}
+          x={16 + (n % 2) * 88}
+          y={18 + Math.floor(n / 2) * 74}
+          width="80"
+          height="66"
+          rx="8"
+          fill={fill}
+          opacity={1 - n * 0.22}
+        />
+      ))}
+      <rect x="16" y="168" width="168" height="18" rx="9" fill={fill} />
+    </>
+  ),
+  calendar: (fill: string) => (
+    <>
+      <rect width="200" height="40" fill={fill} />
+      {Array.from({ length: 20 }, (_, day) => (
+        <rect
+          key={day}
+          x={18 + (day % 5) * 34}
+          y={54 + Math.floor(day / 5) * 34}
+          width="28"
+          height="28"
+          rx="7"
+          fill={fill}
+          opacity={day === 12 ? 1 : 0.18}
+        />
+      ))}
+    </>
+  ),
+};
+
+export interface MiniatureProps {
+  color: string;
+  layout: keyof typeof layouts;
+}
+
+/** An app drawn in one color of the theme. */
+export function Miniature({ color, layout }: MiniatureProps) {
+  const theme = useMantineTheme();
+  return (
+    <svg viewBox="0 0 200 200">
+      <rect width="200" height="200" fill="var(--mantine-color-body)" />
+      {layouts[layout](theme.colors[color][6])}
+    </svg>
+  );
+}
+```
+
+## When it reports
+
+`onChange` is called once per gesture, as soon as the cover is certain: at once for a key, a click or the controller, on landing for a drag, a flick, the wheel or the scrubber, since the hand can still catch the shelf. `onActiveChange` is called every time another cover takes the centre, also while the shelf swings past it: use it for a preview or a sound, not for expensive work.
+
+`Demo.tsx`:
+
+```tsx
+import { CoverFlow } from '@gfazioli/mantine-cover-flow';
+import { Badge, Group } from '@mantine/core';
+import { useState } from 'react';
+import { albums } from './albums';
+
+function Demo() {
+  const [changes, setChanges] = useState(0);
+  const [crossings, setCrossings] = useState(0);
+
+  return (
+    <>
+      <CoverFlow
+        defaultValue="fisheye"
+        onChange={() => setChanges((count) => count + 1)}
+        onActiveChange={() => setCrossings((count) => count + 1)}
+      >
+        {albums.map((album) => (
+          <CoverFlow.Item key={album.value} value={album.value} label={album.label}>
+            <img src={album.src} alt="" />
+          </CoverFlow.Item>
+        ))}
+      </CoverFlow>
+      <Group justify="center" mt="md">
+        <Badge size="lg" variant="light">
+          onChange: {changes}
+        </Badge>
+        <Badge size="lg" variant="light" color="gray">
+          onActiveChange: {crossings}
+        </Badge>
+      </Group>
+    </>
+  );
+}
+```
+
+`albums.ts`:
+
+```tsx
+export const albums = [
+  { value: 'blue-hour', label: 'Blue Hour', description: 'Nova Kline', src: '/covers/blue-hour.svg' },
+  { value: 'amber-lamp', label: 'Amber Lamp', description: 'The Showroom', src: '/covers/amber-lamp.svg' },
+  { value: 'page-curl', label: 'Page Curl', description: 'Folio', src: '/covers/page-curl.svg' },
+  { value: 'deep-stack', label: 'Deep Stack', description: 'Depth', src: '/covers/deep-stack.svg' },
+  { value: 'fisheye', label: 'Fisheye', description: 'Lens', src: '/covers/fisheye.svg' },
+  { value: 'wheel', label: 'Wheel', description: 'Momentum', src: '/covers/wheel.svg' },
+  { value: 'three-orbits', label: 'Three Orbits', description: 'Close to Home', src: '/covers/three-orbits.svg' },
+  { value: 'meditation', label: 'Meditation', description: 'Software Failure', src: '/covers/meditation.svg' },
+  { value: 'aurora', label: 'Aurora', description: 'Scene', src: '/covers/aurora.svg' },
+  { value: 'endless-tape', label: 'Endless Tape', description: 'Marquee', src: '/covers/endless-tape.svg' },
+  { value: 'mirror-lake', label: 'Mirror Lake', description: 'Reflection', src: '/covers/mirror-lake.svg' },
+  { value: 'paper-moon', label: 'Paper Moon', description: 'Cut & Fold', src: '/covers/paper-moon.svg' },
+  { value: 'night-bus', label: 'Night Bus', description: 'Line 9', src: '/covers/night-bus.svg' },
+];
+```
+
+## Controller
+
+`useCoverFlow` returns a stable controller for one shelf, with `next`, `previous` and `scrollTo`. `getPosition` and `subscribe` give the position as a continuous number: `3.4` is 40% of the way from cover 3 to cover 4. The listener is called after every painted frame while the shelf moves, and once at rest. None of them renders the component.
+
+`Demo.tsx`:
+
+```tsx
+import { CoverFlow, useCoverFlow } from '@gfazioli/mantine-cover-flow';
+import { Box, Button, Group } from '@mantine/core';
+import { clamp } from '@mantine/hooks';
+import { useEffect, useRef } from 'react';
+import { albums } from './albums';
+
+// A color for each cover: the background blends the two nearest ones.
+const colors = [
+  '#1c4f9c',
+  '#b86a10',
+  '#c2255c',
+  '#5f3dc4',
+  '#087f5b',
+  '#e03131',
+  '#3b2a7a',
+  '#5c1010',
+  '#2a6f7a',
+  '#e8590c',
+  '#6b7680',
+  '#9c36b5',
+  '#c79a12',
+];
+
+function Demo() {
+  const flow = useCoverFlow();
+  const backdrop = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const paint = (position: number) => {
+      const at = clamp(position, 0, colors.length - 1);
+      const from = colors[Math.floor(at)];
+      const to = colors[Math.ceil(at)];
+      // Written on the element: nothing renders while the shelf moves.
+      backdrop.current!.style.background = `color-mix(in oklab, ${to} ${(at % 1) * 100}%, ${from})`;
+    };
+    paint(flow.getPosition());
+    return flow.subscribe((state) => paint(state.position));
+  }, [flow]);
+
+  return (
+    <Box ref={backdrop} p="md" pt="xl" style={{ borderRadius: 'var(--mantine-radius-md)' }}>
+      <CoverFlow controller={flow} defaultValue="three-orbits">
+        {albums.map((album) => (
+          <CoverFlow.Item key={album.value} value={album.value} label={album.label}>
+            <img src={album.src} alt="" />
+          </CoverFlow.Item>
+        ))}
+      </CoverFlow>
+      <Group justify="center">
+        <Button variant="white" color="dark" onClick={flow.previous}>
+          Previous
+        </Button>
+        <Button variant="white" color="dark" onClick={() => flow.scrollTo('blue-hour')}>
+          First
+        </Button>
+        <Button variant="white" color="dark" onClick={flow.next}>
+          Next
+        </Button>
+      </Group>
+    </Box>
+  );
+}
+```
+
+`albums.ts`:
+
+```tsx
+export const albums = [
+  { value: 'blue-hour', label: 'Blue Hour', description: 'Nova Kline', src: '/covers/blue-hour.svg' },
+  { value: 'amber-lamp', label: 'Amber Lamp', description: 'The Showroom', src: '/covers/amber-lamp.svg' },
+  { value: 'page-curl', label: 'Page Curl', description: 'Folio', src: '/covers/page-curl.svg' },
+  { value: 'deep-stack', label: 'Deep Stack', description: 'Depth', src: '/covers/deep-stack.svg' },
+  { value: 'fisheye', label: 'Fisheye', description: 'Lens', src: '/covers/fisheye.svg' },
+  { value: 'wheel', label: 'Wheel', description: 'Momentum', src: '/covers/wheel.svg' },
+  { value: 'three-orbits', label: 'Three Orbits', description: 'Close to Home', src: '/covers/three-orbits.svg' },
+  { value: 'meditation', label: 'Meditation', description: 'Software Failure', src: '/covers/meditation.svg' },
+  { value: 'aurora', label: 'Aurora', description: 'Scene', src: '/covers/aurora.svg' },
+  { value: 'endless-tape', label: 'Endless Tape', description: 'Marquee', src: '/covers/endless-tape.svg' },
+  { value: 'mirror-lake', label: 'Mirror Lake', description: 'Reflection', src: '/covers/mirror-lake.svg' },
+  { value: 'paper-moon', label: 'Paper Moon', description: 'Cut & Fold', src: '/covers/paper-moon.svg' },
+  { value: 'night-bus', label: 'Night Bus', description: 'Line 9', src: '/covers/night-bus.svg' },
+];
+```
+
+## Disabled covers
+
+A disabled cover stays on the shelf and passes through the centre, but the shelf never rests on it.
+
+`Demo.tsx`:
+
+```tsx
+import { CoverFlow } from '@gfazioli/mantine-cover-flow';
+import { slides } from './slides';
+
+function Demo() {
+  return (
+    <CoverFlow defaultValue="slide-1" ratio={16 / 9} itemWidth={280}>
+      {slides.map((slide, index) => (
+        <CoverFlow.Item
+          key={slide.value}
+          value={slide.value}
+          label={slide.label}
+          description={index % 3 === 1 ? 'Locked' : 'Ready'}
+          disabled={index % 3 === 1}
+        >
+          <img src={slide.src} alt="" />
+        </CoverFlow.Item>
+      ))}
+      <CoverFlow.Label />
+    </CoverFlow>
+  );
+}
+```
+
+`slides.ts`:
+
+```tsx
+export const slides = [
+  { value: 'slide-1', label: 'Kick-off', description: 'Slide 1', src: '/covers/slide-1.svg' },
+  { value: 'slide-2', label: 'Growth', description: 'Slide 2', src: '/covers/slide-2.svg' },
+  { value: 'slide-3', label: 'Two columns', description: 'Slide 3', src: '/covers/slide-3.svg' },
+  { value: 'slide-4', label: 'Three cards', description: 'Slide 4', src: '/covers/slide-4.svg' },
+  { value: 'slide-5', label: 'Share', description: 'Slide 5', src: '/covers/slide-5.svg' },
+  { value: 'slide-6', label: 'Trend', description: 'Slide 6', src: '/covers/slide-6.svg' },
+  { value: 'slide-7', label: 'One idea', description: 'Slide 7', src: '/covers/slide-7.svg' },
+  { value: 'slide-8', label: 'Table', description: 'Slide 8', src: '/covers/slide-8.svg' },
+  { value: 'slide-9', label: 'Thank you', description: 'Slide 9', src: '/covers/slide-9.svg' },
+];
+```
+
+## Forms
+
+With `name` the shelf renders a hidden input with the chosen value, and `form` links it to a form elsewhere on the page.
+
+`Demo.tsx`:
+
+```tsx
+import { CoverFlow } from '@gfazioli/mantine-cover-flow';
+import { Button, Group, Text } from '@mantine/core';
+import { useState } from 'react';
+import { books } from './books';
+
+function Demo() {
+  const [sent, setSent] = useState<string | null>(null);
+
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        setSent(String(new FormData(event.currentTarget).get('book')));
+      }}
+    >
+      <CoverFlow name="book" ratio={2 / 3} itemWidth={150} ariaLabel="Book">
+        {books.map((book) => (
+          <CoverFlow.Item key={book.value} value={book.value} label={book.label}>
+            <img src={book.src} alt="" />
+          </CoverFlow.Item>
+        ))}
+        <CoverFlow.Label />
+      </CoverFlow>
+      <Group justify="center" mt="md">
+        <Button type="submit">Send</Button>
+        <Text size="sm">{sent === null ? 'Nothing sent yet' : `book=${sent}`}</Text>
+      </Group>
+    </form>
+  );
+}
+```
+
+`books.ts`:
+
+```tsx
+export const books = [
+  { value: 'small-tides', label: 'Small Tides', description: 'Ida Moor', src: '/covers/small-tides.svg' },
+  { value: 'the-red-margin', label: 'The Red Margin', description: 'J. Farrow', src: '/covers/the-red-margin.svg' },
+  { value: 'field-notes', label: 'Field Notes', description: 'Lena Osk', src: '/covers/field-notes.svg' },
+  { value: 'noon', label: 'Noon', description: 'T. Marlow', src: '/covers/noon.svg' },
+  { value: 'letters-home', label: 'Letters Home', description: 'R. Quill', src: '/covers/letters-home.svg' },
+  { value: 'dark-matter', label: 'Dark Matter', description: 'Ana Voss', src: '/covers/dark-matter.svg' },
+  { value: 'violet-hour', label: 'Violet Hour', description: 'Cy Laurent', src: '/covers/violet-hour.svg' },
+  { value: 'eleven-doors', label: 'Eleven Doors', description: 'M. Adler', src: '/covers/eleven-doors.svg' },
+  { value: 'quiet-rooms', label: 'Quiet Rooms', description: 'Nils Berg', src: '/covers/quiet-rooms.svg' },
+];
+```
+
+## Any content
+
+A cover can be any component, and its reflection is the live component: there is no second copy, so ids, fields and videos are never doubled. A press on a button, a link or a field of the cover at the centre is its own and does not drag the shelf; add `data-no-drag` to anything else that should not.
+
+```tsx
+import { CoverFlow } from '@gfazioli/mantine-cover-flow';
+import { Led } from '@gfazioli/mantine-led';
+import { QRCode } from '@gfazioli/mantine-qr-code';
+import { Spinner } from '@gfazioli/mantine-spinner';
+import { Center, ColorPicker, Group, RingProgress, Text } from '@mantine/core';
+import '@gfazioli/mantine-led/styles.css';
+import '@gfazioli/mantine-qr-code/styles.css';
+import '@gfazioli/mantine-spinner/styles.css';
+
+const covers = [
+  {
+    value: 'color',
+    label: 'Color picker',
+    view: <ColorPicker defaultValue="#4c6ef5" size="xs" data-no-drag />,
+  },
+  {
+    value: 'progress',
+    label: 'Progress',
+    view: (
+      <RingProgress
+        size={150}
+        thickness={16}
+        roundCaps
+        sections={[{ value: 68, color: 'teal' }]}
+        label={
+          <Text ta="center" fw={700}>
+            68%
+          </Text>
+        }
+      />
+    ),
+  },
+  { value: 'qr-code', label: 'QR code', view: <QRCode value="https://mantine.dev" size={150} /> },
+  { value: 'spinner', label: 'Spinner', view: <Spinner size={120} /> },
+  {
+    value: 'led',
+    label: 'LED',
+    view: (
+      <Group>
+        {['red', 'yellow', 'green'].map((color) => (
+          <Led key={color} size="xl" color={color} animate />
+        ))}
+      </Group>
+    ),
+  },
+];
+
+function Demo() {
+  return (
+    <CoverFlow defaultValue="qr-code" ariaLabel="Widgets">
+      {covers.map((cover) => (
+        <CoverFlow.Item key={cover.value} value={cover.value} label={cover.label}>
+          <Center h="100%" bg="var(--mantine-color-body)">
+            {cover.view}
+          </Center>
+        </CoverFlow.Item>
+      ))}
+      <CoverFlow.Label />
+    </CoverFlow>
+  );
+}
+```
+
+The reflection uses two CSS features that are not standard: `-webkit-box-reflect` in Chrome, Edge and Safari, and `-moz-element()` in Firefox. A browser with neither shows the shelf without reflections. Set `withReflection={false}` to do without them everywhere.
+
+Give the images a size close to the one on screen: a browser decodes a large image the first time it comes into view, and that can cost a frame.
+
+## Accessibility
+
+- The shelf is a `listbox` with one tab stop, and the covers are its options. The left and right arrows move by one cover, Page Up and Page Down by a side of the shelf, Home and End to the ends, and all of them skip the disabled ones. In a right-to-left page the first cover is on the right, and the arrows follow.
+- Set `ariaLabel` to say what the shelf is for: `Cover flow` is only a default.
+- A screen reader hears the chosen cover at once, and not every cover that swings past.
+- With `prefers-reduced-motion` the chosen cover is at the centre at once, with a short fade instead of the swing.
+- A vertical wheel or swipe over the shelf always scrolls the page.
+
+## Styles API
+
+`CoverFlow` supports [Styles API](https://mantine.dev/styles/styles-api/), you can add styles to any inner element of the component with `classNames` prop. Follow [Styles API](https://mantine.dev/styles/styles-api/) documentation to learn more.
+
+```tsx
+import { CoverFlow } from '@gfazioli/mantine-cover-flow';
+import { albums } from './albums';
+
+function Demo() {
+  return (
+    <CoverFlow defaultValue="fisheye">
+      {albums.map((album) => (
+        <CoverFlow.Item key={album.value} value={album.value} label={album.label} description={album.description}>
+          <img src={album.src} alt="" />
+        </CoverFlow.Item>
+      ))}
+      <CoverFlow.Label />
+      <CoverFlow.Scrubber />
+    </CoverFlow>
+  );
+}
+```
+
+A cover that is not a rectangle, such as a transparent image, needs its face taken away: `styles={{ cover: { overflow: 'visible', boxShadow: 'none', background: 'none' } }}`.
+
+## Props
+
+### CoverFlow props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `angle` | `StyleProp<number>` | `64` | Turn of the side covers in degrees, from `0` to `85`, `64` by default. Supports responsive values |
+| `ariaLabel` | `string` | `'Cover flow'` | Accessible name of the shelf, `'Cover flow'` by default |
+| `centerScale` | `StyleProp<number>` | `1` | Scale of the cover at the centre, `1` by default. Supports responsive values |
+| `children` | `React.ReactNode` | - | The covers, and anything to show under the shelf. A child that has a `value` prop is a cover |
+| `controller` | `CoverFlowController` | - | Controller created with `useCoverFlow` |
+| `defaultValue` | `CoverFlowValue \| null` | - | Uncontrolled initial value, the first cover that is not disabled by default |
+| `depth` | `StyleProp<number>` | `0.9` | How far back the side covers stand, in cover widths, `0.9` by default. Supports responsive values |
+| `disabled` | `boolean` | `false` | Ignores the user, `false` by default |
+| `fadeEdges` | `boolean` | `true` | Covers dissolve at the sides of the shelf, `true` by default |
+| `form` | `string` | - | Id of the form the hidden input belongs to |
+| `itemWidth` | `StyleProp<string \| number>` | `220` | Largest width of a cover, a number in px or a CSS length, `220` by default. It is never wider than 52% of the shelf. Supports responsive values |
+| `momentum` | `number` | `1` | How far a flick carries, `1` by default. With `0` the shelf snaps to the nearest cover |
+| `name` | `string` | - | Name of the hidden input, for a form |
+| `onActiveChange` | `(value: CoverFlowValue) => void` | - | Called every time another cover takes the centre, also while the shelf swings past it |
+| `onChange` | `(value: CoverFlowValue) => void` | - | Called once per gesture when another cover is chosen: at once for a key, a click or the controller, on landing for a drag, a flick, the wheel or the scrubber |
+| `radius` | `MantineRadius \| number` | `'sm'` | Radius of the covers, `'sm'` by default |
+| `ratio` | `StyleProp<number>` | `1` | Width / height of a cover, `1` by default. Supports responsive values |
+| `reflectionOpacity` | `number` | `0.4` | Opacity of the reflection where the covers stand, `0.4` by default |
+| `reflectionSize` | `number` | `0.4` | Share of a cover's height that is mirrored, `0.4` by default |
+| `shade` | `number` | `0.35` | How much darker the side covers are, from `0` to `1`, `0.35` by default |
+| `spacing` | `StyleProp<number>` | `0.28` | Step between two side covers, in cover widths, `0.28` by default. Supports responsive values |
+| `value` | `CoverFlowValue \| null` | - | Controlled value. `null` means that nothing is chosen: the shelf rests on the first cover that is not disabled |
+| `visibleItems` | `StyleProp<number>` | `9` | Covers at full opacity, the centre included, `9` by default. Supports responsive values |
+| `withReflection` | `boolean` | `true` | Mirrors the covers on the floor, `true` by default |
+| `withWheel` | `boolean` | `true` | A sideways wheel or trackpad swipe moves the shelf, `true` by default. A vertical one always scrolls the page |
+
+### CoverFlowItem props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `React.ReactNode` | - | The cover. A direct `img` or `svg` fills it |
+| `description` | `string` | - | Second line of the label, read after the name |
+| `disabled` | `boolean` | - | The cover is seen and never rests at the centre, `false` by default |
+| `label` | `string` | required | Name of the cover: what a screen reader says and what `CoverFlow.Label` shows |
+| `value` | `CoverFlowValue` | required | Value of the cover, unique on the shelf |
+
+### CoverFlowLabel props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `(item: CoverFlowEntry & { index: number; }) => ReactNode` | - | Replaces the two lines, called with the cover at the centre and its index |
+
+### CoverFlowScrubber props
+
+The props of `CoverFlowScrubber` are not listed here: read its type in `node_modules/@gfazioli/mantine-cover-flow/dist/types`.
+
+## Styles API reference
+
+### CoverFlow Styles API reference
+
+**CoverFlow selectors**
+
+| Selector | Static selector | Description |
+| --- | --- | --- |
+| root | `.mantine-CoverFlow-root` | Root element, the container the covers are sized on |
+| stage | `.mantine-CoverFlow-stage` | The listbox: it takes the focus and every gesture, and draws the focus ring |
+| scene | `.mantine-CoverFlow-scene` | Box with the perspective and the mask that fades the edges and the reflections |
+| item | `.mantine-CoverFlow-item` | CoverFlow.Item root, an option of the listbox: its transform, opacity, filter and z-index are the shelf's, so style the cover |
+| cover | `.mantine-CoverFlow-cover` | Face of a cover, with its radius, shadow and background |
+| label | `.mantine-CoverFlow-label` | CoverFlow.Label root |
+| labelTitle | `.mantine-CoverFlow-labelTitle` | First line of the label |
+| labelDescription | `.mantine-CoverFlow-labelDescription` | Second line of the label |
+| scrubber | `.mantine-CoverFlow-scrubber` | CoverFlow.Scrubber root, the area that can be pressed |
+| scrubberTrack | `.mantine-CoverFlow-scrubberTrack` | Track of the scrubber |
+| scrubberRail | `.mantine-CoverFlow-scrubberRail` | Invisible rail that carries the thumb along the track |
+| scrubberThumb | `.mantine-CoverFlow-scrubberThumb` | Thumb of the scrubber |
+
+**CoverFlow CSS variables**
+
+| Selector | Variable | Description |
+| --- | --- | --- |
+| root | `--cf-item-width` | Largest width of a cover |
+| root | `--cf-ratio` | Width / height of a cover |
+| root | `--cf-angle` | Turn of the side covers |
+| root | `--cf-spacing` | Step between two side covers, in cover widths |
+| root | `--cf-depth` | How far back the side covers stand, in cover widths |
+| root | `--cf-center-scale` | Scale of the cover at the centre |
+| root | `--cf-visible` | Covers at full opacity, the centre included |
+| root | `--cf-shade` | How much darker the side covers are |
+| root | `--cf-radius` | Radius of the covers |
+| root | `--cf-reflection-opacity` | Opacity of the reflection where the covers stand |
+| root | `--cf-reflection-size` | Share of a cover's height that is mirrored |
+
+**CoverFlow data attributes**
+
+| Selector | Attribute | Condition | Value |
+| --- | --- | --- | --- |
+| root | `data-with-reflection` | `withReflection` is set | - |
+| root | `data-fade-edges` | `fadeEdges` is set | - |
+| root | `data-disabled` | `disabled` is set | - |
+| root | `data-single` | There are fewer than two covers | - |
+| stage | `data-moving` | The covers are moving | - |
+| stage | `data-dragging` | The shelf is being dragged | - |
+| item | `data-active` | The cover is at the centre | - |
+| item | `data-off` | The cover is too far to be displayed | - |
+| item | `data-disabled` | `disabled` is set on CoverFlow.Item | - |
