@@ -2,7 +2,7 @@
 
 > A shelf of covers in 3D to choose from by sight: drag it, flick it or use the arrow keys, and it slows down, snaps to a cover and mirrors them all on the floor.
 
-- Version: 1.0.1
+- Version: 1.0.2
 - Install: `npm install @gfazioli/mantine-cover-flow`
 - Import: `import { CoverFlow } from '@gfazioli/mantine-cover-flow';`
 - Styles, required once at the root of the application, after `@mantine/core/styles.css`: `import '@gfazioli/mantine-cover-flow/styles.css';`
